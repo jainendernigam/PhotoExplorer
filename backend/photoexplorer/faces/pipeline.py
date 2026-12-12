@@ -61,6 +61,7 @@ class FacePhase:
                 initargs=(str(self.s.thumbs_dir), str(models.model_path("detector")),
                           str(models.model_path("recognizer")), self.s.face_max_side,
                           self.s.face_min_px, self.s.face_det_score,
+                          self.s.face_min_score, self.s.face_blur_threshold,
                           str(arcface.model_file(self.s.data_dir, self.kind)) if self.kind != "sface" else ""),
                 workers=self.s.workers, cancel=self.cancel,
                 on_results=lambda rs: self._write_and_group(conn, rs, cluster),

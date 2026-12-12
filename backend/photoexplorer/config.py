@@ -80,6 +80,8 @@ class Settings:
     face_min_px: int = 24          # smallest face (in the scaled photo) to keep;
                                    # under 40 px they join groups but never start one
     face_det_score: float = 0.7    # detector confidence threshold
+    face_min_score: float = 0.85   # detector confidence for clean, full faces only
+    face_blur_threshold: float = 40.0   # Laplacian variance min; below = blurry face
 
     @property
     def db_path(self) -> Path:

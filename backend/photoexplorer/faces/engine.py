@@ -21,8 +21,12 @@ class DetectedFace:
 
 class FaceEngine:
     def __init__(self, detector_path: str, recognizer_path: str,
-                 score_threshold: float = 0.8, min_face_px: int = 32, arcface_path: str | None = None):
+                 score_threshold: float = 0.8, min_face_px: int = 32,
+                 min_score: float = 0.85, blur_threshold: float = 40.0,
+                 arcface_path: str | None = None):
         self.min_face_px = min_face_px
+        self.min_score = min_score
+        self.blur_threshold = blur_threshold
         self.det = cv2.FaceDetectorYN.create(detector_path, "", (320, 320), score_threshold, 0.3, 5000)
         self.rec = cv2.FaceRecognizerSF.create(recognizer_path, "")
         self.arc = None
@@ -40,8 +44,13 @@ class FaceEngine:
         out = []
         for f in found:
             x, y, fw, fh, score = float(f[0]), float(f[1]), float(f[2]), float(f[3]), float(f[14])
+            # Clean, full faces only: confidence, size, not cut off by edges
+            if score < self.min_score:
+                continue
             if min(fw, fh) < self.min_face_px:
                 continue
+            if x <= 0 or y <= 0 or x + fw >= w or y + fh >= h:
+                continue          # face touches the photo edge: cropped/incomplete
             quality = None
             if self.arc is not None:
                 try:
@@ -59,5 +68,7 @@ class FaceEngine:
                 quality = norm
             gray = cv2.cvtColor(aligned, cv2.COLOR_BGR2GRAY)
             sharp = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+            if sharp < self.blur_threshold:
+                continue          # blurred face
             out.append(DetectedFace(x, y, fw, fh, score, sharp, emb / norm, quality))
         return out

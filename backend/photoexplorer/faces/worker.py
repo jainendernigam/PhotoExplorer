@@ -14,13 +14,15 @@ CHIP_SIZE = 160
 
 
 def init_worker(thumb_dir: str, detector: str, recognizer: str, max_side: int,
-                min_face_px: int, det_score: float, arcface: str = "") -> None:
+                min_face_px: int, det_score: float, min_score: float,
+                blur_threshold: float, arcface: str = "") -> None:
     global _engine
     extract.init_worker(thumb_dir, 320, None, None)  # HEIC opener + low priority
     import cv2
     cv2.setNumThreads(1)  # parallelism comes from the process pool
     from .engine import FaceEngine
-    _engine = FaceEngine(detector, recognizer, det_score, min_face_px, arcface or None)
+    _engine = FaceEngine(detector, recognizer, det_score, min_face_px,
+                         min_score, blur_threshold, arcface or None)
     _cfg.update(thumb_dir=thumb_dir, max_side=max_side)
 
 
