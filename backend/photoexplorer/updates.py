@@ -57,8 +57,8 @@ def app_folder_problem(root: Path | None = None) -> str | None:
     root = root or app_root()
     if sys.platform != "win32":
         return "Automatic app updates are only available on Windows for now."
-    if not (root / "my-photo-explorer.exe").is_file():
-        return "App updates work only in the packaged app (my-photo-explorer.exe)."
+    if not (root / "PhotoExplorer.exe").is_file():
+        return "App updates work only in the packaged app (PhotoExplorer.exe)."
     for d in (root, root / "backend", root / "runtime"):
         try:
             fd, probe = tempfile.mkstemp(dir=d, prefix=".pe-write-test-")
@@ -66,7 +66,7 @@ def app_folder_problem(root: Path | None = None) -> str | None:
             os.unlink(probe)
         except OSError:
             return (f"Windows does not allow changes in {root} without admin rights, so the app can't update itself there. "
-                    "Close My Photo Explorer, move the whole My Photo Explorer folder to Documents, the Desktop or another drive, "
+                    "Close Photo Explorer, move the whole PhotoExplorer folder to Documents, the Desktop or another drive, "
                     "and update from there. Themes and music still install here.")
     return None
 
@@ -115,7 +115,7 @@ class Updater:
         try:
             log = (self.stage / "apply.log").read_text(encoding="mbcs" if sys.platform == "win32" else "utf-8", errors="replace")
             ok = any(line.strip() == "Done" for line in log.splitlines())
-            self.last_update = {"ok": ok, "message": f"Updated to My Photo Explorer {__version__}." if ok else
+            self.last_update = {"ok": ok, "message": f"Updated to Photo Explorer {__version__}." if ok else
                                 "The last app update could not replace all files; this copy may still be the older version. "
                                 "Download the zip from the releases page and unzip it over this folder (keep its data folder)."}
         except OSError:
@@ -145,7 +145,7 @@ class Updater:
     def _open(self, url: str, timeout: float = 30):
         if not _allowed_url(url):
             raise UpdateError(f"Refusing a non-https address: {url}")
-        req = urllib.request.Request(url, headers={"User-Agent": f"My Photo Explorer/{__version__}"})
+        req = urllib.request.Request(url, headers={"User-Agent": f"PhotoExplorer/{__version__}"})
         return urllib.request.urlopen(req, timeout=timeout)
 
     def check(self) -> dict:
@@ -238,11 +238,11 @@ class Updater:
                 self.job["done"] += 1
             if app and not self._cancel.is_set():
                 a = self.manifest["app"]
-                self.job.update(item=f"My Photo Explorer {a['version']}", message=f"Downloading My Photo Explorer {a['version']}")
+                self.job.update(item=f"Photo Explorer {a['version']}", message=f"Downloading Photo Explorer {a['version']}")
                 try:
                     self._stage_app(a)
                 except Exception as e:
-                    self.job["failed"].append({"item": f"My Photo Explorer {a['version']}", "error": str(e)[:300]})
+                    self.job["failed"].append({"item": f"Photo Explorer {a['version']}", "error": str(e)[:300]})
                 self.job["done"] += 1
             self.job.update(state="cancelled" if self._cancel.is_set() else "done", item=None,
                             message="Stopped" if self._cancel.is_set() else "Finished")
@@ -322,10 +322,10 @@ class Updater:
         z_path = self._download(a, self.stage / "downloads" / f"app-{ver}.zip", MAX_APP)
         target = self.stage / ver
         shutil.rmtree(target, ignore_errors=True)
-        self.job["message"] = f"Unpacking My Photo Explorer {ver}"
+        self.job["message"] = f"Unpacking Photo Explorer {ver}"
         try:
             with zipfile.ZipFile(z_path) as z:
-                for m in _safe_members(z, prefix="My Photo Explorer"):
+                for m in _safe_members(z, prefix="PhotoExplorer"):
                     if PurePosixPath(m.filename.replace("\\", "/")).parts[1:2] == ("data",):
                         continue                      # never ship or overwrite user data
                     z.extract(m, target)
@@ -333,8 +333,8 @@ class Updater:
             raise UpdateError(f"The app download is not a valid zip: {e}")
         finally:
             z_path.unlink(missing_ok=True)
-        root = target / "My Photo Explorer"
-        for need in ("my-photo-explorer.exe", "backend/photoexplorer/__init__.py", "runtime/python"):
+        root = target / "PhotoExplorer"
+        for need in ("PhotoExplorer.exe", "backend/photoexplorer/__init__.py", "runtime/python"):
             if not (root / need).exists():
                 shutil.rmtree(target, ignore_errors=True)
                 raise UpdateError(f"The app download is incomplete (no {need}).")
@@ -349,7 +349,7 @@ class Updater:
             raise UpdateError(problem)
         if not self.app_ready:
             raise UpdateError("No downloaded update is waiting.")
-        src = self.stage / self.app_ready / "My Photo Explorer"
+        src = self.stage / self.app_ready / "PhotoExplorer"
         root = app_root()
         log = self.stage / "apply.log"
         pids = [os.getpid(), os.getppid()]
@@ -366,11 +366,11 @@ if errorlevel 8 goto failed
 robocopy "{q(src / 'backend')}" "{q(root / 'backend')}" /MIR /XD __pycache__ /R:5 /W:2 /NFL /NDL /NJH /NP >> "{q(log)}"
 if errorlevel 8 goto failed
 echo Done >> "{q(log)}"
-start "" "{q(root / 'my-photo-explorer.exe')}"
+start "" "{q(root / 'PhotoExplorer.exe')}"
 exit /b 0
 :failed
 echo Update failed; the previous version is kept where files could not be replaced. >> "{q(log)}"
-start "" "{q(root / 'my-photo-explorer.exe')}"
+start "" "{q(root / 'PhotoExplorer.exe')}"
 """
         cmd = self.stage / "apply.cmd"
         cmd.write_text(script, encoding="mbcs" if sys.platform == "win32" else "utf-8")

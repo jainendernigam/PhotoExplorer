@@ -1,4 +1,4 @@
-//! First-run setup for the small "starter" download (just my-photo-explorer.exe):
+//! First-run setup for the small "starter" download (just PhotoExplorer.exe):
 //! fetch the newest full app zip from the project's GitHub release, check its
 //! SHA-256 against manifest.json, and unpack the engine, Python, FFmpeg and
 //! face models next to the exe. Later updates go through Update software.
@@ -25,7 +25,7 @@ pub struct Status {
     pub message: String,
     pub bytes: u64,
     pub total: u64,
-    /// The download had a different my-photo-explorer.exe: restart to use it.
+    /// The download had a different PhotoExplorer.exe: restart to use it.
     pub restart: bool,
 }
 
@@ -42,7 +42,7 @@ fn old_name(p: &Path) -> PathBuf {
 
 /// Leftovers from a setup that replaced files that were in use.
 pub fn clean_old_files(root: &Path) {
-    for name in ["my-photo-explorer.exe", "WebView2Loader.dll"] {
+    for name in ["PhotoExplorer.exe", "WebView2Loader.dll"] {
         let _ = fs::remove_file(old_name(&root.join(name)));
     }
 }
@@ -53,7 +53,7 @@ fn agent() -> Result<ureq::Agent, String> {
         .tls_connector(Arc::new(tls)) // Windows' own certificates, so company networks work
         .timeout_connect(Duration::from_secs(30))
         .timeout_read(Duration::from_secs(120))
-        .user_agent(concat!("My Photo Explorer/", env!("CARGO_PKG_VERSION")));
+        .user_agent(concat!("PhotoExplorer/", env!("CARGO_PKG_VERSION")));
     if let Some(p) = system_proxy() {
         if let Ok(proxy) = ureq::Proxy::new(p) {
             b = b.proxy(proxy);
@@ -94,12 +94,12 @@ fn set(status: &Mutex<Status>, f: impl FnOnce(&mut Status)) {
     f(&mut status.lock().unwrap());
 }
 
-/// Downloads and unpacks the app. Returns true if my-photo-explorer.exe itself was replaced.
+/// Downloads and unpacks the app. Returns true if PhotoExplorer.exe itself was replaced.
 pub fn run(root: &Path, status: &Mutex<Status>) -> Result<bool, String> {
     set(status, |s| *s = Status { state: "downloading".into(), message: "Looking for the newest version".into(), ..Default::default() });
     let work = root.join("data").join("setup");
     fs::create_dir_all(&work).map_err(|_| {
-        format!("Can't write in {}. Unzip My Photo Explorer into a folder of yours (Documents, Desktop or another drive), not Program Files.", root.display())
+        format!("Can't write in {}. Unzip Photo Explorer into a folder of yours (Documents, Desktop or another drive), not Program Files.", root.display())
     })?;
     let agent = agent()?;
     let manifest_url = manifest_url();
@@ -128,7 +128,7 @@ pub fn run(root: &Path, status: &Mutex<Status>) -> Result<bool, String> {
     // ---- download, checking the SHA-256 on the way
     let zip_path = work.join("app.zip");
     let part = work.join("app.zip.part");
-    set(status, |s| { s.message = format!("Downloading My Photo Explorer {version}"); s.total = size; });
+    set(status, |s| { s.message = format!("Downloading Photo Explorer {version}"); s.total = size; });
     let resp = agent.get(&url).call().map_err(|e| format!("Download failed: {e}"))?;
     let mut reader = resp.into_reader();
     let mut out = fs::File::create(&part).map_err(|e| e.to_string())?;
@@ -170,7 +170,7 @@ fn unpack(zip_path: &Path, root: &Path) -> Result<bool, String> {
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i).map_err(|e| e.to_string())?;
         let name = entry.name().replace('\\', "/");
-        let Some(rel) = name.strip_prefix("My Photo Explorer/") else { return Err(format!("Unexpected file in download: {name}")) };
+        let Some(rel) = name.strip_prefix("PhotoExplorer/") else { return Err(format!("Unexpected file in download: {name}")) };
         let rel_path = PathBuf::from(rel);
         if rel.is_empty() || rel.starts_with("data/") || entry.is_dir() {
             continue;
@@ -179,7 +179,7 @@ fn unpack(zip_path: &Path, root: &Path) -> Result<bool, String> {
             return Err(format!("Unsafe path in download: {name}"));
         }
         let target = root.join(&rel_path);
-        if rel == "my-photo-explorer.exe" {
+        if rel == "PhotoExplorer.exe" {
             if entry.crc32() == my_crc {
                 continue; // same exe as the one running
             }

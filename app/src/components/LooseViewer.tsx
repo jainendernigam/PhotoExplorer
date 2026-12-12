@@ -1,4 +1,4 @@
-// Viewer for a picture opened from Explorer ("Open with My Photo Explorer"): the
+// Viewer for a picture opened from Explorer ("Open with Photo Explorer"): the
 // file and the other pictures in its folder, whether or not they are in the
 // library. Arrow keys move, Esc closes, I shows details, S presents.
 import { useEffect, useState } from "react";

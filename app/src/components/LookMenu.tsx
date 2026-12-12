@@ -64,7 +64,7 @@ export default function LookMenu({ openWith, onOpenWith }: {
           </div>
           {openWith && (
             <label className="flex items-center justify-between gap-2 border-t border-neutral-800 pt-2 text-xs text-neutral-400" title={openWith.reason ??
-              "Adds My Photo Explorer to Explorer's \"Open with\" menu for pictures (this Windows user only). Windows lets you make it the default there or in Settings > Default apps."}>
+              "Adds Photo Explorer to Explorer's \"Open with\" menu for pictures (this Windows user only). Windows lets you make it the default there or in Settings > Default apps."}>
               In Explorer's "Open with"
               <input type="checkbox" checked={openWith.enabled} disabled={!openWith.available}
                 onChange={(e) => onOpenWith(e.target.checked)} />

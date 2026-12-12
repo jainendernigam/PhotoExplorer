@@ -39,7 +39,7 @@ A privacy-first, portable Windows photo organiser. Everything runs on the PC; ph
 ## Release steps
 1. Bump the version in 4 files: `backend/photoexplorer/__init__.py`, `app/src-tauri/tauri.conf.json`, `app/package.json`, `app/src-tauri/Cargo.toml`.
 2. `powershell -ExecutionPolicy Bypass -File scripts\build_app.ps1 -Release`
-3. `powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -StageRoot release\_build` — zip with `My Photo Explorer/` holding the exe, WebView2Loader.dll, README.txt, backend, runtime, bin, models.
+3. `powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -StageRoot release\_build` — zip with `PhotoExplorer/` holding the exe, WebView2Loader.dll, README.txt, backend, runtime, bin, models.
 4. `runtime\python\python.exe -I scripts\make_release.py --notes "..."` — writes `release\github\` (zip, manifest.json, music-1, themes-1 packs).
 5. `runtime\python\python.exe -I scripts\publish_github.py` — creates the GitHub release. The token comes from `git credential fill`; never print or save it.
 6. Verify: download `releases/latest/download/manifest.json` and the zip; compare with `release\github\manifest.json` and the zip's sha256.
@@ -69,6 +69,7 @@ A privacy-first, portable Windows photo organiser. Everything runs on the PC; ph
 - 0.9.4: search date suggestions with arrow keys, photo grows out of its thumbnail, right-click menu, hover heart and silent video preview, drag photos onto an album, helpful empty pages.
 - 0.9.2: face grouping fix, moved folders, automatic scan, Review, music for memories, place search, Library filters, new top bar and Create menu, person page, collapsible map, viewer info panel, window fits the taskbar.
 - New PC set up 2026-12-12: Git 2.56.0.2, Node 24.20.0 (npm 11.19.0), MinGW-w64 GCC 16.2.0 r3, Rust 1.99.1; Python 3.12.10; ffmpeg; tests 111 passed 2 skipped; tsc clean; release build OK.
+- 0.9.5 released 2026-12-12: Photo Explorer name restored (existing installs update cleanly); face detection keeps only clean full faces (sharpness + edge filter). Published to GitHub releases.
 
 ## Pending
 - Check 0.9.2-0.9.4 on the owner's PC: Review answers, top bar, window at 150% scaling and with the taskbar on the left, the mouse back button in the packaged app, video hover preview, closing does not shrink back to the thumbnail yet, how long the colour fill takes on 25k photos.

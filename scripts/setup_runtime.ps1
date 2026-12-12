@@ -1,5 +1,5 @@
 <#
-Sets up a private, portable Python for My Photo Explorer in .\runtime\python
+Sets up a private, portable Python for Photo Explorer in .\runtime\python
 (no admin rights, no installer, nothing written outside this folder), then
 installs the backend packages into it.
 

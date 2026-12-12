@@ -25,7 +25,7 @@ export default function FoldersView({ refreshKey }: { refreshKey: number }) {
   }, [folders, filter]);
 
   const unlink = async (f: Folder) => {
-    if (!confirm(`Unlink "${f.path}" and its subfolders from My Photo Explorer?\n\n` +
+    if (!confirm(`Unlink "${f.path}" and its subfolders from Photo Explorer?\n\n` +
       "The files stay on disk. The app forgets them (including faces and albums for these photos) " +
       "and future scans skip this folder. You can link it again below the folder list.")) return;
     try {

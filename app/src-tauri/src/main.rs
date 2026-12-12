@@ -3,7 +3,7 @@
 // first stdout line; the UI fetches that through the `backend_info` command.
 // The engine watches our PID (--parent-pid), so it exits if we crash.
 //
-// "Open with My Photo Explorer": a picture's path may come as the first argument.
+// "Open with Photo Explorer": a picture's path may come as the first argument.
 // If the app is already running (data/instance.json names its engine), the
 // path is handed to that engine and this copy exits; otherwise the UI picks it
 // up with `startup_file`.
@@ -254,7 +254,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error while building My Photo Explorer")
+        .expect("error while building Photo Explorer")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 if let Some(mut c) = app.state::<Backend>().child.lock().unwrap().take() {

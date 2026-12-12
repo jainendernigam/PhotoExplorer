@@ -1,6 +1,6 @@
 [package]
-name = "my-photo-explorer"
-version = "0.9.4"
+name = "photo-explorer"
+version = "0.9.5"
 edition = "2021"
 
 [build-dependencies]
