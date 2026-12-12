@@ -71,6 +71,7 @@ A privacy-first, portable Windows photo organiser. Everything runs on the PC; ph
 - New PC set up 2026-12-12: Git 2.56.0.2, Node 24.20.0 (npm 11.19.0), MinGW-w64 GCC 16.2.0 r3, Rust 1.99.1; Python 3.12.10; ffmpeg; tests 111 passed 2 skipped; tsc clean; release build OK.
 - 0.9.5 released 2026-12-12: Photo Explorer name restored (existing installs update cleanly); face detection keeps only clean full faces (sharpness + edge filter). Published to GitHub releases.
 - 0.9.6 released 2026-12-12: New theme pack themes-2 — Golden Hour, Ocean Breeze, Autumn Leaves, Neon Nights, Film Noir, Pastel Dreams. Install via Update software.
+- 0.9.7 released 2026-12-12: New UI Look themes — Forest, Midnight, Rose, Sage, Lavender. Pick them in the Look menu.
 
 ## Pending
 - Check 0.9.2-0.9.4 on the owner's PC: Review answers, top bar, window at 150% scaling and with the taskbar on the left, the mouse back button in the packaged app, video hover preview, closing does not shrink back to the thumbnail yet, how long the colour fill takes on 25k photos.
