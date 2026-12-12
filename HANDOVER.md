@@ -68,6 +68,7 @@ A privacy-first, portable Windows photo organiser. Everything runs on the PC; ph
 - 0.9.3: back/forward between sections, Shift range preview, month tick, Ctrl+A, Delete to archive, Undo; colour placeholders and fade-in, date bubble, pinned month, Ctrl+scroll tile size, smooth paging keys, fades, reduced motion.
 - 0.9.4: search date suggestions with arrow keys, photo grows out of its thumbnail, right-click menu, hover heart and silent video preview, drag photos onto an album, helpful empty pages.
 - 0.9.2: face grouping fix, moved folders, automatic scan, Review, music for memories, place search, Library filters, new top bar and Create menu, person page, collapsible map, viewer info panel, window fits the taskbar.
+- New PC set up 2026-12-12: Git 2.56.0.2, Node 24.20.0 (npm 11.19.0), MinGW-w64 GCC 16.2.0 r3, Rust 1.99.1; Python 3.12.10; ffmpeg; tests 111 passed 2 skipped; tsc clean; release build OK.
 
 ## Pending
 - Check 0.9.2-0.9.4 on the owner's PC: Review answers, top bar, window at 150% scaling and with the taskbar on the left, the mouse back button in the packaged app, video hover preview, closing does not shrink back to the thumbnail yet, how long the colour fill takes on 25k photos.
