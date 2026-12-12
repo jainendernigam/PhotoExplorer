@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Photo Explorer",
+  "productName": "My Photo Explorer",
   "version": "0.9.4",
   "identifier": "local.photoexplorer.app",
   "build": {
@@ -11,7 +11,7 @@
   },
   "app": {
     "windows": [
-      { "title": "Photo Explorer", "width": 1280, "height": 800, "minWidth": 900, "minHeight": 600, "center": true }
+      { "title": "My Photo Explorer", "width": 1280, "height": 800, "minWidth": 900, "minHeight": 600, "center": true }
     ],
     "security": { "csp": null }
   },

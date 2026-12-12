@@ -103,15 +103,15 @@ def test_bad_checksum_and_unsafe_zip_are_refused(tmp_path, site):
 def test_app_update_is_staged(tmp_path, site, monkeypatch):
     monkeypatch.setattr(updates, "app_folder_problem", lambda root=None: None)
     root, url = site
-    files = {"PhotoExplorer/PhotoExplorer.exe": b"MZ", "PhotoExplorer/backend/photoexplorer/__init__.py": b"",
-             "PhotoExplorer/runtime/python/python.exe": b"MZ", "PhotoExplorer/data/library.db": b"never copied"}
+    files = {"My Photo Explorer/my-photo-explorer.exe": b"MZ", "My Photo Explorer/backend/photoexplorer/__init__.py": b"",
+             "My Photo Explorer/runtime/python/python.exe": b"MZ", "My Photo Explorer/data/library.db": b"never copied"}
     app = {"version": "99.0.0", "notes": "New things"} | _zip(root / "app.zip", files)
     u = _updater(tmp_path, url, {"format": 1, "packs": [], "app": app}, root)
     st = u.check()
     assert st["app"]["newer"] and not st["app"]["ready"]
     assert _run(u, app=True)["failed"] == []
-    staged = tmp_path / "data" / "update" / "99.0.0" / "PhotoExplorer"
-    assert (staged / "PhotoExplorer.exe").is_file() and not (staged / "data").exists()
+    staged = tmp_path / "data" / "update" / "99.0.0" / "My Photo Explorer"
+    assert (staged / "my-photo-explorer.exe").is_file() and not (staged / "data").exists()
     assert u.status()["app"]["ready"]
 
 
@@ -126,11 +126,11 @@ def test_only_https_addresses(tmp_path, monkeypatch):
 
 
 def test_app_folder_problem_and_skipping(tmp_path, site, monkeypatch):
-    app = tmp_path / "PhotoExplorer"
+    app = tmp_path / "My Photo Explorer"
     for d in ("backend", "runtime"):
         (app / d).mkdir(parents=True)
     assert "packaged app" in updates.app_folder_problem(app)          # no exe: a development copy
-    (app / "PhotoExplorer.exe").write_bytes(b"MZ")
+    (app / "my-photo-explorer.exe").write_bytes(b"MZ")
     assert updates.app_folder_problem(app) is None
     assert not list(app.glob(".pe-write-test-*"))                      # the write test leaves nothing behind
 
@@ -138,7 +138,7 @@ def test_app_folder_problem_and_skipping(tmp_path, site, monkeypatch):
     monkeypatch.setattr(updates, "app_folder_problem", lambda root=None: "protected folder")
     root, url = site
     m = {"format": 1, "packs": [_pack(root, "themes-1", "themes", 1)],
-         "app": {"version": "99.0.0"} | _zip(root / "app.zip", {"PhotoExplorer/x.txt": b"x"})}
+         "app": {"version": "99.0.0"} | _zip(root / "app.zip", {"My Photo Explorer/x.txt": b"x"})}
     u = _updater(tmp_path, url, m, root)
     st = u.check()
     assert st["can_apply"] is False and st["app_problem"] == "protected folder"

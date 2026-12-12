@@ -39,7 +39,7 @@ A privacy-first, portable Windows photo organiser. Everything runs on the PC; ph
 ## Release steps
 1. Bump the version in 4 files: `backend/photoexplorer/__init__.py`, `app/src-tauri/tauri.conf.json`, `app/package.json`, `app/src-tauri/Cargo.toml`.
 2. `powershell -ExecutionPolicy Bypass -File scripts\build_app.ps1 -Release`
-3. `powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -StageRoot release\_build` — zip with `PhotoExplorer/` holding the exe, WebView2Loader.dll, README.txt, backend, runtime, bin, models.
+3. `powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -StageRoot release\_build` — zip with `My Photo Explorer/` holding the exe, WebView2Loader.dll, README.txt, backend, runtime, bin, models.
 4. `runtime\python\python.exe -I scripts\make_release.py --notes "..."` — writes `release\github\` (zip, manifest.json, music-1, themes-1 packs).
 5. `runtime\python\python.exe -I scripts\publish_github.py` — creates the GitHub release. The token comes from `git credential fill`; never print or save it.
 6. Verify: download `releases/latest/download/manifest.json` and the zip; compare with `release\github\manifest.json` and the zip's sha256.

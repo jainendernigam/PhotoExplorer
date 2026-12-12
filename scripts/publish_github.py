@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = ROOT / "release" / "github"
 API = "https://api.github.com"
 
-README = """# Photo Explorer
+README = """# My Photo Explorer
 
 A private, offline desktop app to organise, de-duplicate and enjoy large photo
 libraries: face recognition, timelines by person and age, duplicates and
@@ -34,10 +34,10 @@ This repository holds the **releases** only. The app's *Update software* page
 reads the newest release here to offer new versions, themes and music.
 
 **Download:** see [Releases](../../releases/latest) - unzip
-`PhotoExplorer-<version>-windows-portable.zip` anywhere and run
-`PhotoExplorer.exe` (Windows 10/11, no installation or admin rights).
+`my-photo-explorer-<version>-windows-portable.zip` anywhere and run
+`my-photo-explorer.exe` (Windows 10/11, no installation or admin rights).
 
-The music in the music packs is original, made for Photo Explorer.
+The music in the music packs is original, made for My Photo Explorer.
 """
 
 
@@ -53,7 +53,7 @@ def token() -> str:
 class GitHub:
     def __init__(self, tok: str):
         self.h = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json",
-                  "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "PhotoExplorer-release"}
+                  "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "My-Photo-Explorer-release"}
 
     def call(self, method: str, url: str, body=None, data=None, ctype=None):
         headers = dict(self.h)
@@ -94,7 +94,7 @@ def main() -> None:
     st, repo = gh.call("GET", f"/repos/{owner}/{name}")
     if st == 404:
         st, repo = gh.call("POST", "/user/repos", {"name": name, "private": False, "auto_init": True,
-                           "description": "Photo Explorer: private, offline photo organiser - releases and updates",
+                           "description": "My Photo Explorer: private, offline photo organiser - releases and updates",
                            "has_wiki": False, "has_projects": False})
         if st != 201:
             sys.exit(f"Could not create the repository ({st}): {repo.get('message')}")
@@ -112,7 +112,7 @@ def main() -> None:
     if st == 200:
         sys.exit(f"Release {tag} already exists; raise the version first.")
     st, rel = gh.call("POST", f"/repos/{owner}/{name}/releases",
-                      {"tag_name": tag, "name": f"Photo Explorer {version}", "body": notes, "make_latest": "true"})
+                      {"tag_name": tag, "name": f"My Photo Explorer {version}", "body": notes, "make_latest": "true"})
     if st != 201:
         sys.exit(f"Could not create the release ({st}): {rel.get('message')}")
     upload = rel["upload_url"].split("{")[0]

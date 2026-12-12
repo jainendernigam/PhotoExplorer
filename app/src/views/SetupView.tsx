@@ -51,7 +51,7 @@ export default function SetupView({ onReady }: { onReady: () => void }) {
   return (
     <div className="grid h-full place-items-center p-6">
       <div className="w-[28rem] max-w-full space-y-4 rounded-xl bg-neutral-900 p-6">
-        <h1 className="text-xl font-semibold">Setting up Photo Explorer</h1>
+        <h1 className="text-xl font-semibold">Setting up My Photo Explorer</h1>
         <p className="text-sm text-neutral-400">
           This first start downloads the rest of the app (about {st.total ? fmtBytes(st.total) : "150 MB"}) from the
           project's GitHub page, then themes and music. It happens once; your photos are never uploaded.
@@ -71,7 +71,7 @@ export default function SetupView({ onReady }: { onReady: () => void }) {
         )}
         {st.restart && (
           <div className="space-y-3 text-sm">
-            <p>Downloaded. Photo Explorer needs to restart once to finish.</p>
+            <p>Downloaded. My Photo Explorer needs to restart once to finish.</p>
             <button className="rounded bg-sky-600 px-4 py-2 font-medium hover:bg-sky-500" onClick={() => invoke("restart_app")}>Restart</button>
           </div>
         )}

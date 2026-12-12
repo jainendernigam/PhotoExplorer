@@ -1861,6 +1861,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "my-photo-explorer"
+version = "0.9.4"
+dependencies = [
+ "crc32fast",
+ "native-tls",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "ureq",
+ "winreg 0.52.0",
+ "zip",
+]
+
+[[package]]
 name = "native-tls"
 version = "0.2.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2307,23 +2324,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e57fef6bc5981e38c2ce2d63bfa546861309f875b8a75f092d1d54ae2d64f266"
 dependencies = [
  "siphasher",
-]
-
-[[package]]
-name = "photo-explorer"
-version = "0.9.4"
-dependencies = [
- "crc32fast",
- "native-tls",
- "serde",
- "serde_json",
- "sha2",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "ureq",
- "winreg 0.52.0",
- "zip",
 ]
 
 [[package]]

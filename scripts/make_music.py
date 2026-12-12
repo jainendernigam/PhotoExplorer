@@ -326,7 +326,7 @@ def main(only: list[str]) -> None:
         except (ValueError, OSError):
             pass
         items.append({"id": spec["id"], "title": spec["title"], "mood": spec["mood"], "file": name,
-                      "seconds": seconds, "licence": "Original music made for Photo Explorer"})
+                      "seconds": seconds, "licence": "Original music made for My Photo Explorer"})
     (OUT / "pack.json").write_text(json.dumps({
         "id": "music-1", "kind": "music", "version": 1, "title": "Music pack 1",
         "description": f"{len(items)} original tracks: calm, lullaby, warm, festive, upbeat, travel, nostalgic, ambient.",

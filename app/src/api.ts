@@ -75,7 +75,7 @@ export type PhotoDetails = {
 };
 export type FramesInfo = { count: number; durations: number[] };
 
-/** A picture opened from Explorer ("Open with Photo Explorer") when the app started. */
+/** A picture opened from Explorer ("Open with My Photo Explorer") when the app started. */
 export async function startupFile(): Promise<string | null> {
   if (!inTauri) return null;
   const { invoke } = await import("@tauri-apps/api/core");

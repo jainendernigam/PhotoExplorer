@@ -6,7 +6,7 @@ Output in release\\github\\ - upload ALL of these files to a new GitHub
 release (the newest release is what every copy of the app checks):
 
     manifest.json                                  what is available + checksums
-    PhotoExplorer-<version>-windows-portable.zip   the app (from scripts\\package.ps1)
+    my-photo-explorer-<version>-windows-portable.zip   the app (from scripts\\package.ps1)
     <pack id>.zip                                  one per folder in content\\
 
 Packs: every content\\<id>\\pack.json folder becomes <id>.zip. Raise a pack's
@@ -53,14 +53,14 @@ def main() -> None:
     manifest: dict = {"format": 1, "packs": []}
 
     if not a.no_app:
-        zip_name = f"PhotoExplorer-{__version__}-windows-portable.zip"
+        zip_name = f"my-photo-explorer-{__version__}-windows-portable.zip"
         src = ROOT / "release" / zip_name
         if not src.is_file():
             sys.exit(f"{src} not found: run scripts\\package.ps1 first (or pass --no-app).")
         shutil.copy2(src, OUT / zip_name)
         manifest["app"] = {"version": __version__, "url": zip_name, "sha256": sha256(OUT / zip_name),
                            "size": (OUT / zip_name).stat().st_size, "notes": a.notes}
-        starter = ROOT / "release" / f"PhotoExplorer-{__version__}-windows-starter.zip"
+        starter = ROOT / "release" / f"my-photo-explorer-{__version__}-windows-starter.zip"
         if starter.is_file():               # small first download; not in the manifest
             shutil.copy2(starter, OUT / starter.name)
 

@@ -28,7 +28,7 @@ SCOPE = "https://www.googleapis.com/auth/photospicker.mediaitems.readonly"
 LOGIN_TIMEOUT_S = 300
 
 _DONE_PAGE = (b"<html><body style='font-family:sans-serif;padding:3em'>"
-              b"<h2>Signed in to Google Photos</h2><p>You can close this tab and go back to Photo Explorer.</p>"
+              b"<h2>Signed in to Google Photos</h2><p>You can close this tab and go back to My Photo Explorer.</p>"
               b"</body></html>")
 
 
@@ -135,7 +135,7 @@ class GoogleAuth:
                 self.send_header("Content-Type", "text/html")
                 self.end_headers()
                 self.wfile.write(_DONE_PAGE if auth.login_state == "idle" else
-                                 b"<html><body>Sign-in failed. Go back to Photo Explorer.</body></html>")
+                                 b"<html><body>Sign-in failed. Go back to My Photo Explorer.</body></html>")
                 threading.Thread(target=auth._stop_server, daemon=True).start()
 
         self._server = HTTPServer(("127.0.0.1", 0), Handler)

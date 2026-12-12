@@ -139,7 +139,7 @@ export default function App() {
 
   const busy = isBusy(scan);
 
-  // "Open with Photo Explorer": the picture this copy was started with, and any
+  // "Open with My Photo Explorer": the picture this copy was started with, and any
   // opened later (a second copy hands them to this one and exits).
   useEffect(() => {
     if (!ready) return;
@@ -198,7 +198,7 @@ export default function App() {
       <aside className={`pe-side flex w-72 shrink-0 flex-col gap-5 overflow-y-auto p-4 ${gallery ? "" : "border-r border-neutral-800"}`}>
         <h1 className={`flex items-center gap-2.5 ${gallery ? "px-2 text-xl font-semibold" : "text-lg font-semibold"}`}>
           <img src={logo} alt="" data-pe-logo className={gallery ? "h-8 w-8" : "h-7 w-7"} draggable={false} />
-          <span className="flex-1">Photo Explorer</span>
+          <span className="flex-1">My Photo Explorer</span>
           <button className="rounded-md px-2 py-0.5 text-lg font-normal text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
             title="Hide the side pane" onClick={() => setAppearance({ sideClosed: true })}>«</button></h1>
         <nav className={gallery ? "space-y-1" : "space-y-0.5"}>

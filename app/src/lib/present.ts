@@ -44,7 +44,7 @@ export async function openPresenter(): Promise<string> {
   const target = other ?? here ?? all[0];
   const sf = target?.scaleFactor ?? 1;
   const w = new WebviewWindow("present", {
-    url, title: "Photo Explorer – Presenting",
+    url, title: "My Photo Explorer – Presenting",
     x: target ? target.position.x / sf + 40 : undefined, y: target ? target.position.y / sf + 40 : undefined,
     width: 960, height: 540, decorations: !other, focus: false,
   });

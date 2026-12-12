@@ -26,7 +26,7 @@ export default function PresentView() {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeSelf();
     window.addEventListener("keydown", onKey);
     window.addEventListener("beforeunload", () => send({ type: "bye" }));
-    document.title = "Photo Explorer – Presenting";
+    document.title = "My Photo Explorer – Presenting";
     return () => { stop(); window.removeEventListener("keydown", onKey); };
   }, []);
 

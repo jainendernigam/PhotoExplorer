@@ -6,10 +6,10 @@ with no installer and no admin rights.
     powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -SkipBuild  # re-package the last build
     ... -StageRoot release\_build    # assemble the folder there instead (e.g. while release\PhotoExplorer is in use)
 
-Result: release\PhotoExplorer\ and release\PhotoExplorer-<version>-windows-portable.zip
+Result: release\My Photo Explorer\ and release\my-photo-explorer-<version>-windows-portable.zip
 
-    PhotoExplorer\
-      PhotoExplorer.exe       the app (UI)
+    My Photo Explorer\
+      my-photo-explorer.exe   the app (UI)
       WebView2Loader.dll      needed by the app (windows-gnu build)
       backend\photoexplorer   the engine (Python source)
       runtime\python          private Python with only the needed packages
@@ -24,7 +24,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $version = (Get-Content (Join-Path $root "app\src-tauri\tauri.conf.json") -Raw | ConvertFrom-Json).version
 $outRoot = Join-Path $root "release"
 $stage = if ($StageRoot) { [IO.Path]::GetFullPath((Join-Path $root $StageRoot)) } else { $outRoot }
-$out = Join-Path $stage "PhotoExplorer"   # the zip's top folder must be called PhotoExplorer (Update software expects it)
+$out = Join-Path $stage "My Photo Explorer"   # the zip's top folder must be called My Photo Explorer (Update software expects it)
 $backendVersion = (Select-String -Path (Join-Path $root "backend\photoexplorer\__init__.py") -Pattern '__version__ = "(.+)"').Matches[0].Groups[1].Value
 if ($backendVersion -ne $version) { throw "Version mismatch: tauri.conf.json $version, backend $backendVersion" }
 
@@ -47,17 +47,17 @@ if (-not $SkipBuild) {
     powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "build_app.ps1") -Release
     if ($LASTEXITCODE -ne 0) { throw "Release build failed" }
 }
-$exe = Join-Path (Get-TargetDir) "release\photo-explorer.exe"
+$exe = Join-Path (Get-TargetDir) "release\my-photo-explorer.exe"
 if (-not (Test-Path $exe)) { throw "Release exe not found: $exe" }
 
 Write-Host "== Assembling $out"
 if (Test-Path $out) {
-    if (-not (Test-Path (Join-Path $out "PhotoExplorer.exe"))) { throw "$out exists but is not a previous package; not touching it" }
+    if (-not (Test-Path (Join-Path $out "my-photo-explorer.exe"))) { throw "$out exists but is not a previous package; not touching it" }
     if (Test-Path (Join-Path $out "data")) { throw "$out\data exists (someone used this copy); move it away first" }
     Remove-Item $out -Recurse -Force
 }
 New-Item -ItemType Directory -Force $out | Out-Null
-Copy-Item $exe (Join-Path $out "PhotoExplorer.exe")
+Copy-Item $exe (Join-Path $out "my-photo-explorer.exe")
 # The windows-gnu build loads WebView2 through this DLL (MSVC builds link it in).
 $loader = Join-Path (Split-Path $exe) "WebView2Loader.dll"
 if (Test-Path $loader) { Copy-Item $loader $out }
@@ -90,10 +90,10 @@ Copy-Tree (Join-Path $root "models") (Join-Path $out "models")
 Copy-Tree (Join-Path $root "bin") (Join-Path $out "bin") @() @("ffprobe.exe")
 
 @"
-Photo Explorer $version - portable
-==================================
+My Photo Explorer $version - portable
+=====================================
 
-Run "PhotoExplorer.exe". No installation and no admin rights are needed.
+Run "my-photo-explorer.exe". No installation and no admin rights are needed.
 Everything the app creates stays in this folder, in "data": the library
 index, thumbnails, slideshows/collages, settings, and the window's cache.
 Your photos are only read; nothing is changed unless you choose to
@@ -121,7 +121,7 @@ $size = [math]::Round(((Get-ChildItem $out -Recurse -File | Measure-Object Lengt
 Write-Host "Folder ready: $out ($size MB)"
 
 if (-not $NoZip) {
-    $zip = Join-Path $outRoot "PhotoExplorer-$version-windows-portable.zip"
+    $zip = Join-Path $outRoot "my-photo-explorer-$version-windows-portable.zip"
     if (Test-Path $zip) { Remove-Item $zip -Force }
     Write-Host "== Zipping"
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -130,12 +130,12 @@ if (-not $NoZip) {
 
     # Starter: just the exe; on first start it downloads the portable zip above
     # from the newest GitHub release (app\src-tauri\src\setup.rs).
-    $starter = Join-Path $outRoot "PhotoExplorer-$version-windows-starter.zip"
+    $starter = Join-Path $outRoot "my-photo-explorer-$version-windows-starter.zip"
     if (Test-Path $starter) { Remove-Item $starter -Force }
     $z = [IO.Compression.ZipFile]::Open($starter, [IO.Compression.ZipArchiveMode]::Create)
     try {
-        foreach ($f in "PhotoExplorer.exe", "WebView2Loader.dll", "README.txt") {
-            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, (Join-Path $out $f), "PhotoExplorer/$f",
+        foreach ($f in "my-photo-explorer.exe", "WebView2Loader.dll", "README.txt") {
+            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, (Join-Path $out $f), "My Photo Explorer/$f",
                 [IO.Compression.CompressionLevel]::Optimal) | Out-Null
         }
     } finally { $z.Dispose() }

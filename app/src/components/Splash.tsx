@@ -12,7 +12,7 @@ const FLY = 0.65;                       // seconds for the logo to fly to the si
 const W = 720, H = 450;                 // drawing size (scaled to the window)
 const NAVY = "#141a2e";
 const PETALS = ["#E24B4A", "#EF9F27", "#97C459", "#1D9E75", "#378ADD", "#7F77DD"];
-const NAME = "Photo Explorer";
+const NAME = "My Photo Explorer";
 const CX = W / 2, CY = 160, R = 105;    // where the flower sits
 
 type Count = { value: number; label: string; color: string };

@@ -29,7 +29,7 @@ export default function UpdatesView() {
   const check = async () => { setChecking(true); await act(() => post<UpdateStatus>("/api/updates/check")); setChecking(false); };
   const restart = () => act(async () => {
     await post("/api/updates/apply");
-    if (!(await quitApp())) setErr("The update starts when you close Photo Explorer.");
+    if (!(await quitApp())) setErr("The update starts when you close My Photo Explorer.");
   });
 
   if (!st) return <div className="p-6 text-neutral-500">{err ?? "Loading…"}</div>;
@@ -43,7 +43,7 @@ export default function UpdatesView() {
       <header>
         <TopBar><span className="font-semibold">Update software</span></TopBar>
         <p className="text-sm text-neutral-400">
-          Photo Explorer {st.current_version}. Checking and downloading happen only when you click; your photos and library are never sent anywhere.
+          My Photo Explorer {st.current_version}. Checking and downloading happen only when you click; your photos and library are never sent anywhere.
         </p>
       </header>
 
@@ -99,7 +99,7 @@ export default function UpdatesView() {
         <section className="rounded-lg bg-neutral-900 p-4 text-sm">
           <div className="flex items-center gap-3">
             <div className="flex-1">
-              <div className="font-medium">Photo Explorer {st.app.version}</div>
+              <div className="font-medium">My Photo Explorer {st.app.version}</div>
               <div className="text-xs text-neutral-400">
                 {!st.app.newer ? "You have the latest version." : st.app.ready ? "Downloaded. Restart to finish updating; your library stays as it is."
                   : `New version${st.app.size ? ` · ${fmtBytes(st.app.size)}` : ""}`}

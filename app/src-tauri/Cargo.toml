@@ -1,5 +1,5 @@
 [package]
-name = "photo-explorer"
+name = "my-photo-explorer"
 version = "0.9.4"
 edition = "2021"
 

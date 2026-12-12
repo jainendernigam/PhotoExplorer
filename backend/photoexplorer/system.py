@@ -1,7 +1,7 @@
 """Small Windows integrations.
 
 * open_file: open a file in its default program (the PDF viewer for prints).
-* "Open with Photo Explorer": adds Photo Explorer to Explorer's "Open with"
+* "Open with My Photo Explorer": adds My Photo Explorer to Explorer's "Open with"
   list for pictures (current user only, under HKCU\\Software\\Classes). Windows
   then lets the user pick it, or make it the default, from "Open with" or
   Settings > Default apps; programs can't set the default themselves. Turning
@@ -61,12 +61,12 @@ def set_open_with(enable: bool) -> dict:
     HK = winreg.HKEY_CURRENT_USER
     base = r"Software\Classes"
     exe = _exe()
-    name = os.path.basename(exe) if exe else "PhotoExplorer.exe"
+    name = os.path.basename(exe) if exe else "my-photo-explorer.exe"
     if enable:
         if not exe:
             raise SystemError_("Only in the installed app (not in the test version)")
         with winreg.CreateKey(HK, rf"{base}\{PROGID}") as k:
-            winreg.SetValue(k, None, winreg.REG_SZ, "Photo Explorer picture")
+            winreg.SetValue(k, None, winreg.REG_SZ, "My Photo Explorer picture")
         with winreg.CreateKey(HK, rf"{base}\{PROGID}\DefaultIcon") as k:
             winreg.SetValue(k, None, winreg.REG_SZ, f'"{exe}",0')
         with winreg.CreateKey(HK, rf"{base}\{PROGID}\shell\open\command") as k:
@@ -74,7 +74,7 @@ def set_open_with(enable: bool) -> dict:
         with winreg.CreateKey(HK, rf"{base}\Applications\{name}\shell\open\command") as k:
             winreg.SetValue(k, None, winreg.REG_SZ, _command(exe))
         with winreg.CreateKey(HK, rf"{base}\Applications\{name}") as k:
-            winreg.SetValueEx(k, "FriendlyAppName", 0, winreg.REG_SZ, "Photo Explorer")
+            winreg.SetValueEx(k, "FriendlyAppName", 0, winreg.REG_SZ, "My Photo Explorer")
         for ext in EXTS:
             with winreg.CreateKey(HK, rf"{base}\{ext}\OpenWithProgids") as k:
                 winreg.SetValueEx(k, PROGID, 0, winreg.REG_SZ, "")

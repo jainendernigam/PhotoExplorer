@@ -370,7 +370,7 @@ def create_app(settings: Settings, token: str) -> FastAPI:
         scanner.cancel()
         scanner.wait(10)
 
-    app = FastAPI(title="Photo Explorer", version=__version__, lifespan=lifespan)
+    app = FastAPI(title="My Photo Explorer", version=__version__, lifespan=lifespan)
     app.state.db, app.state.scanner = db, scanner
     from .features import register as register_features
 
@@ -1440,7 +1440,7 @@ def create_app(settings: Settings, token: str) -> FastAPI:
         p = os.path.abspath(body.path)
         if not p.lower().endswith(".pdf") or os.path.dirname(p) != os.path.abspath(str(settings.exports_dir)) \
                 or not os.path.isfile(p):
-            raise HTTPException(400, "Not a PDF made by Photo Explorer")
+            raise HTTPException(400, "Not a PDF made by My Photo Explorer")
         system.open_file(p)
         return {"ok": True}
 
@@ -1452,7 +1452,7 @@ def create_app(settings: Settings, token: str) -> FastAPI:
         _open_folder(p, select=True)
         return {"ok": True}
 
-    # ---- "Open with Photo Explorer": files opened from Explorer
+    # ---- "Open with My Photo Explorer": files opened from Explorer
     opened: list[str] = []
 
     @app.post("/api/opened")
