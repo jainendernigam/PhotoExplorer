@@ -110,6 +110,7 @@ export default function LibraryView({ refreshKey, preset }: { refreshKey: number
       <div className="min-h-0 flex-1">
         {/* refreshKey remounts the grid after a scan finishes */}
         <PhotoGrid key={`${refreshKey}-${show}`} filters={filters} head={head} onTotal={setTotal}
+          onPlace={(p) => setExtra(p ? { place: p.id, label: p.label } : null)}
           above={look.strip && !filtered && !kind ? <MemoryStrip key={refreshKey} /> : undefined}
           sectionNote={single?.birth_date ? (m) => `${single.name} ${ageAt(single.birth_date!, m)}` : undefined}
           emptyText={persons.length || dates.key !== "all" ? "No photos of these people in these dates."

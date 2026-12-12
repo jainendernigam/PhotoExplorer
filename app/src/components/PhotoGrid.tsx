@@ -11,7 +11,7 @@
 //    month has placeholder rows of about the right height.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { elementScroll, observeElementOffset, useVirtualizer } from "@tanstack/react-virtual";
-import { Album, api, Bucket, del, fileUrl, filterQuery, Filters, Media, post, thumbUrl } from "../api";
+import { Album, api, Bucket, del, fileUrl, filterQuery, Filters, Media, Place, post, thumbUrl } from "../api";
 import Empty from "./Empty";
 import { onBack, useActive } from "../lib/active";
 import { fmtDuration, monthLabel, monthRange } from "../lib/format";
@@ -50,7 +50,7 @@ const aspectOf = (m: Media) => Math.min(3, Math.max(0.4, m.width && m.height ? m
 // full layout; window.__PE_MAX_SCROLL_PX lowers the cap for testing.
 const maxScrollPx = (): number => (window as unknown as { __PE_MAX_SCROLL_PX?: number }).__PE_MAX_SCROLL_PX ?? 12_000_000;
 
-export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos here yet.", onAlbumChanged, head, tail, above, noOrganize, onTotal, emptyAction }: {
+export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos here yet.", onAlbumChanged, head, tail, above, noOrganize, onTotal, emptyAction, onPlace }: {
   filters: Filters;
   head?: React.ReactNode;        // search box and filters: the left of the top bar beside Look
   tail?: React.ReactNode;        // extra actions just before Create ▾ (e.g. a person's ⋯ menu)
@@ -61,6 +61,7 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
   sectionNote?: (month: string) => string;
   emptyText?: string;
   onAlbumChanged?: () => void;   // inside an album page: selection can be removed from it
+  onPlace?: (p: { id: number; label: string } | null) => void;  // pick/clear a location from the dropdown left of Create
 }) {
   const key = filterQuery(filters);
   const [buckets, setBuckets] = useState<Bucket[] | null>(null);
@@ -502,6 +503,7 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
         <span className="whitespace-nowrap text-xs text-neutral-500">{buckets ? total.toLocaleString() : "…"}
           {currentMonth && <span className="ml-1.5 text-neutral-400">· {monthLabel(currentMonth)}</span>}</span>
         <span className="flex-1" />
+        {onPlace && <LocationDropdown selectedId={filters.place} onPick={onPlace} />}
         <CreateMenu count={sel ? selected.size : total} selection={sel}
           onPlay={() => { setPlay(true); setOpen(0); }}
           onVideo={() => setCreate(sel ? { mediaIds: [...selected], count: selected.size, kind: "slideshow" } : { filters, count: total, kind: "slideshow" })}
@@ -918,6 +920,79 @@ function TB2({ icon, label, onClick, active }: { icon: IconName; label: string; 
     <button onClick={onClick} className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 hover:bg-neutral-800 ${active ? "text-rose-400" : "text-neutral-200"}`}>
       <Icon name={icon} filled={active && icon === "heart"} />{label}
     </button>
+  );
+}
+
+// Location picker, the same size as Create ▾ and right beside it (Library and
+// Places): a button opening a searchable list of places with photos.
+export function LocationDropdown({ selectedId, onPick }: {
+  selectedId?: number;
+  onPick: (p: { id: number; label: string } | null) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [places, setPlaces] = useState<Place[] | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const labelFor = (p: Place) => `${p.name}${p.country ? `, ${p.country}` : ""}`;
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("mousedown", close);
+    window.addEventListener("keydown", esc);
+    return () => { window.removeEventListener("mousedown", close); window.removeEventListener("keydown", esc); };
+  }, [open]);
+  useEffect(() => {
+    if (!places && (open || selectedId != null)) {
+      api<Place[]>("/api/places?limit=2000").then(setPlaces).catch(() => setPlaces([]));
+    }
+  }, [open, places, selectedId]);
+  const t = q.trim().toLowerCase();
+  const shown = (places ?? []).filter((p) =>
+    !t || `${p.name} ${p.state} ${p.country}`.toLowerCase().includes(t));
+  const selected = places?.find((p) => p.id === selectedId);
+  const pick = (p: { id: number; label: string } | null) => { setOpen(false); setQ(""); onPick(p); };
+  return (
+    <div ref={box} className="relative">
+      <button aria-haspopup="menu" aria-expanded={open} title="Photos from a place"
+        onClick={() => setOpen((o) => !o)}
+        className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-sm shadow-sm hover:bg-neutral-800 ${selectedId != null
+          ? "border border-sky-500 bg-sky-950 font-medium text-sky-300"
+          : "border border-neutral-700 bg-neutral-900 text-neutral-200"}`}>
+        <Icon name="pin" className="h-4 w-4 shrink-0 text-rose-400" />
+        <span className="max-w-[7rem] truncate">{selected ? selected.name : "Location"}</span>
+        <span className="text-xs opacity-80">▾</span>
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 z-50 mt-2 w-80 rounded-xl border border-neutral-700 bg-neutral-900 p-1.5 text-sm text-neutral-200 shadow-xl">
+          <label className="mb-1.5 flex items-center gap-2 rounded-lg bg-neutral-800 px-2 py-1 focus-within:ring-1 focus-within:ring-sky-500">
+            <Icon name="search" className="h-4 w-4 shrink-0 text-neutral-500" />
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && shown[0]) pick({ id: shown[0].id, label: labelFor(shown[0]) }); }}
+              placeholder="Search locations…" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            {q && <button className="text-neutral-500 hover:text-neutral-200" title="Clear" onClick={() => setQ("")}><Icon name="x" className="h-3.5 w-3.5" /></button>}
+          </label>
+          <button onClick={() => pick(null)}
+            className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left hover:bg-neutral-800 ${selectedId == null ? "text-sky-300" : ""}`}>
+            <Icon name="pin" className="h-4 w-4 shrink-0 text-sky-400" /><span className="flex-1">All locations</span>
+            {selectedId == null && "✓"}
+          </button>
+          <div className="max-h-72 overflow-y-auto">
+            {!places ? <div className="px-3 py-2 text-neutral-500">Loading places…</div>
+              : shown.length === 0 ? <div className="px-3 py-2 text-neutral-500">No places match.</div>
+              : shown.map((p) => (
+                <button key={p.id} onClick={() => pick({ id: p.id, label: labelFor(p) })}
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left hover:bg-neutral-800 ${p.id === selectedId ? "text-sky-300" : ""}`}>
+                  <Icon name="pin" className="h-4 w-4 shrink-0 text-rose-400" />
+                  <span className="flex-1 truncate">{labelFor(p)}</span>
+                  <span className="text-xs text-neutral-500">{p.count.toLocaleString()}</span>
+                  {p.id === selectedId && "✓"}
+                </button>
+              ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

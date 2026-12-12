@@ -39,17 +39,6 @@ export default function PlacesView({ refreshKey }: { refreshKey: number }) {
       <span className="text-xs text-neutral-500">{placeList.length} places</span>
     </>
   );
-  const chips = (
-    <div className="flex gap-2 overflow-x-auto px-3 py-2">
-      {placeList.slice(0, 60).map((p) => (
-        <button key={p.id} onClick={() => setPick({ title: `${p.name}${p.country ? `, ${p.country}` : ""}`, place: p.id })}
-          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-[13px] ${pick?.place === p.id
-            ? "border-sky-500 bg-sky-950 text-sky-300" : "border-neutral-700 text-neutral-300 hover:border-neutral-500"}`}>
-          {p.name}<span className="text-neutral-500">{p.count.toLocaleString()}</span></button>
-      ))}
-    </div>
-  );
-
   if (!points.length && !placeList.length) {
     return <Empty icon="pin" title="No photos with a location yet"
       hint="Phones usually save where a photo was taken. Such photos appear here on a map after a scan." />;
@@ -57,9 +46,9 @@ export default function PlacesView({ refreshKey }: { refreshKey: number }) {
   return (
     <div className="flex h-full min-h-0">
       <div className="flex min-w-0 flex-1 flex-col">
-        {!mapOpen && chips}
         <div className="min-h-0 flex-1">
           <PhotoGrid key={`${pick?.place ?? ""}-${pick?.bbox ?? ""}-${refreshKey}`} head={head}
+            onPlace={(p) => setPick(p ? { title: p.label, place: p.id } : null)}
             filters={pick?.place != null ? { place: pick.place } : { bbox: pick?.bbox ?? ALL }} />
         </div>
       </div>

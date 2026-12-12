@@ -323,7 +323,6 @@ function InfoPanel({ d, edits, children, onFace }: { d: MediaDetail; edits: Edit
       {row("Camera", [d.camera_make, d.camera_model].filter(Boolean).join(" "))}
       {row("Lens", d.lens)}
       {place && row("Place", [place.name, place.state, place.country].filter(Boolean).join(", ") + (place.km > 25 ? ` (${Math.round(place.km)} km away)` : ""))}
-      {d.gps_lat != null && d.gps_lon != null && <MiniMap lat={d.gps_lat} lon={d.gps_lon} />}
       {row("Location", d.gps_lat != null && d.gps_lon != null ? `${d.gps_lat.toFixed(5)}, ${d.gps_lon.toFixed(5)}` : null)}
       {d.faces.length > 0 && (
         <div>
@@ -390,35 +389,3 @@ function FaceEditor({ face, onClose, onDone }: { face: Face; onClose: () => void
   );
 }
 
-// A small offline map (Natural Earth outlines) around where a photo was taken.
-let worldOnce: Promise<{ countries: { r: number[][] }[] }> | null = null;
-function MiniMap({ lat, lon }: { lat: number; lon: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    worldOnce ??= api<{ countries: { r: number[][] }[] }>("/api/map/world");
-    let alive = true;
-    worldOnce.then((w) => {
-      const c = ref.current;
-      if (!alive || !c) return;
-      const W = 248, H = 130, dpr = window.devicePixelRatio || 1, z = 18;   // pixels per degree
-      c.width = W * dpr; c.height = H * dpr;
-      const x = c.getContext("2d")!;
-      x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      x.fillStyle = "#0d1424"; x.fillRect(0, 0, W, H);
-      x.fillStyle = "#1f2a40"; x.strokeStyle = "#3a4a6b"; x.lineWidth = 0.8;
-      const px = (lo: number) => W / 2 + (lo - lon) * z, py = (la: number) => H / 2 - (la - lat) * z;
-      for (const ct of w.countries) {
-        x.beginPath();
-        for (const ring of ct.r) {
-          for (let i = 0; i < ring.length; i += 2) (i ? x.lineTo : x.moveTo).call(x, px(ring[i]), py(ring[i + 1]));
-          x.closePath();
-        }
-        x.fill(); x.stroke();
-      }
-      x.fillStyle = "#f43f5e"; x.strokeStyle = "#fff"; x.lineWidth = 2;
-      x.beginPath(); x.arc(W / 2, H / 2, 6, 0, Math.PI * 2); x.fill(); x.stroke();
-    }).catch(() => {});
-    return () => { alive = false; };
-  }, [lat, lon]);
-  return <canvas ref={ref} style={{ width: 248, height: 130 }} className="rounded-lg" />;
-}

@@ -73,6 +73,7 @@ A privacy-first, portable Windows photo organiser. Everything runs on the PC; ph
 - 0.9.6 released 2026-12-12: New theme pack themes-2 — Golden Hour, Ocean Breeze, Autumn Leaves, Neon Nights, Film Noir, Pastel Dreams. Install via Update software.
 - 0.9.7 released 2026-12-12: New UI Look themes — Forest, Midnight, Rose, Sage, Lavender. Pick them in the Look menu.
 - 0.9.8 released 2026-12-12: UI themes now have real colours — Forest, Midnight, Rose, Sage, Lavender styles added to index.css. Pick them in the Look menu.
+- 0.9.9 released 2026-12-12: Removed the offline map from the photo viewer's location panel (GPS text stays); Places no longer shows scrollable location chips, and Library/Places get a searchable Location dropdown just left of Create.
 
 ## Pending
 - Check 0.9.2-0.9.4 on the owner's PC: Review answers, top bar, window at 150% scaling and with the taskbar on the left, the mouse back button in the packaged app, video hover preview, closing does not shrink back to the thumbnail yet, how long the colour fill takes on 25k photos.
