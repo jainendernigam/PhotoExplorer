@@ -237,6 +237,7 @@ export type Face = {
 export type MediaDetail = Media & {
   camera_make: string | null; camera_model: string | null; lens: string | null;
   gps_lat: number | null; gps_lon: number | null; date_source: string | null;
+  place_id?: number | null;   // manually chosen place (gazetteer index); null = automatic from GPS
   same_content: number[]; faces: Face[]; note: string | null;
 };
 export type Bucket = { month: string; count: number };

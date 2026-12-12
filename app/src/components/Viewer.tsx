@@ -13,6 +13,7 @@ import { ColorPicker, DetailsBlock, FramesBar, useDetails } from "./ViewerTools"
 import { closePresenter, listen, openPresenter, send } from "../lib/present";
 import { fmtBytes, fmtTaken } from "../lib/format";
 import Icon from "../lib/icons";
+import PlacePicker from "./PlacePicker";
 import { openPerson } from "../lib/nav";
 
 export default function Viewer({ index, total, getItem, onIndex, onClose, onChanged, slideshow = false }: {
@@ -235,7 +236,7 @@ export default function Viewer({ index, total, getItem, onIndex, onClose, onChan
           <FaceEditor face={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); setReload((r) => r + 1); }} />
         )}
       </div>
-      {showInfo && detail && <InfoPanel d={detail} edits={edits}
+      {showInfo && detail && <InfoPanel d={detail} edits={edits} onPlaceChanged={() => { setReload((r) => r + 1); onChanged?.(); }}
         onFace={(f) => (f.person_id != null ? (onClose(), openPerson(f.person_id)) : setEditing(f))}><DetailsBlock d={details} /></InfoPanel>}
       {show && <Slideshow index={index} total={total} getItem={getItem} onIndex={onIndex} onStop={() => (slideshow ? onClose() : setShow(false))} />}
       {printing && item && <PrintDialog mediaIds={[item.id]} onClose={() => setPrinting(false)} />}
@@ -300,13 +301,14 @@ function useZoom(resetKey: unknown) {
   };
 }
 
-function InfoPanel({ d, edits, children, onFace }: { d: MediaDetail; edits: EditInfo | null; children?: React.ReactNode; onFace: (f: Face) => void }) {
-  const [place, setPlace] = useState<{ name: string; state: string; country: string; km: number } | null>(null);
+function InfoPanel({ d, edits, children, onFace, onPlaceChanged }: { d: MediaDetail; edits: EditInfo | null; children?: React.ReactNode; onFace: (f: Face) => void; onPlaceChanged?: () => void }) {
+  const [place, setPlace] = useState<{ name: string; state: string; country: string; km: number; manual?: boolean } | null>(null);
   const [note, setNote] = useState(d.note ?? "");
   const [saved, setSaved] = useState(false);
+  const [pickPlace, setPickPlace] = useState(false);
   useEffect(() => {
     setNote(d.note ?? ""); setPlace(null); setSaved(false);
-    if (d.gps_lat != null) api<typeof place>(`/api/media/${d.id}/place`).then(setPlace).catch(() => {});
+    api<typeof place>(`/api/media/${d.id}/place`).then(setPlace).catch(() => {});
   }, [d.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const saveNote = () => {
     if (note === (d.note ?? "")) return;
@@ -322,8 +324,16 @@ function InfoPanel({ d, edits, children, onFace }: { d: MediaDetail; edits: Edit
       {row("Size", `${d.width ?? "?"} × ${d.height ?? "?"} · ${fmtBytes(d.size)}`)}
       {row("Camera", [d.camera_make, d.camera_model].filter(Boolean).join(" "))}
       {row("Lens", d.lens)}
-      {place && row("Place", [place.name, place.state, place.country].filter(Boolean).join(", ") + (place.km > 25 ? ` (${Math.round(place.km)} km away)` : ""))}
+      {place && row("Place", [place.name, place.state, place.country].filter(Boolean).join(", ")
+        + (place.manual ? "  (set by you)" : place.km > 25 ? ` (${Math.round(place.km)} km away)` : ""))}
       {row("Location", d.gps_lat != null && d.gps_lon != null ? `${d.gps_lat.toFixed(5)}, ${d.gps_lon.toFixed(5)}` : null)}
+      <div>
+        <button onClick={() => setPickPlace(true)} className="text-sky-400 hover:underline">
+          {place ? "Change place…" : "Add place…"}</button>
+        {pickPlace && <PlacePicker mediaIds={[d.id]} title="Place for this photo"
+          onClose={() => setPickPlace(false)}
+          onDone={() => { setPickPlace(false); onPlaceChanged?.(); }} />}
+      </div>
       {d.faces.length > 0 && (
         <div>
           <div className="text-[11px] uppercase text-neutral-500">People</div>

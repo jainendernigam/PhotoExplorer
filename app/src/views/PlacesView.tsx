@@ -21,6 +21,7 @@ export default function PlacesView({ refreshKey }: { refreshKey: number }) {
   const [points, setPoints] = useState<number[][]>([]);
   const [placeList, setPlaceList] = useState<Place[]>([]);
   const [pick, setPick] = useState<Pick | null>(null);
+  const [mapFull, setMapFull] = useState(false);
   const [mapOpen, setMapOpen] = useState(() => {
     try { const v = localStorage.getItem(MAP_KEY); if (v) return v === "1"; } catch { /* fine */ }
     return window.innerWidth >= 1100;     // narrow windows start with the map hidden
@@ -37,6 +38,8 @@ export default function PlacesView({ refreshKey }: { refreshKey: number }) {
       <span className="flex items-center gap-1.5 font-semibold"><Icon name="pin" className="h-4 w-4 text-rose-400" />{pick ? pick.title : "All places"}</span>
       {pick && <button className="text-xs text-sky-400 hover:underline" onClick={() => setPick(null)}>Show all places</button>}
       <span className="text-xs text-neutral-500">{placeList.length} places</span>
+      <button className="text-xs text-sky-400 hover:underline" title="Open the map full screen; click a place to see its photos"
+        onClick={() => setMapFull(true)}>Full map</button>
     </>
   );
   if (!points.length && !placeList.length) {
@@ -44,7 +47,7 @@ export default function PlacesView({ refreshKey }: { refreshKey: number }) {
       hint="Phones usually save where a photo was taken. Such photos appear here on a map after a scan." />;
   }
   return (
-    <div className="flex h-full min-h-0">
+    <div className="relative flex h-full min-h-0">
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="min-h-0 flex-1">
           <PhotoGrid key={`${pick?.place ?? ""}-${pick?.bbox ?? ""}-${refreshKey}`} head={head}
@@ -63,19 +66,31 @@ export default function PlacesView({ refreshKey }: { refreshKey: number }) {
         <button className="flex w-10 shrink-0 flex-col items-center gap-2 border-l border-neutral-800 pt-3 text-neutral-400 hover:bg-neutral-900 hover:text-neutral-100"
           title="Show the map" onClick={() => setMap(true)}><Icon name="map" className="h-5 w-5" />»</button>
       )}
+      {mapFull && (
+        <div className="absolute inset-0 z-40 bg-neutral-950">
+          {world ? <WorldMap world={world} points={points} places={placeList} full
+              onClose={() => setMapFull(false)}
+              onPick={(p) => { setPick(p); setMapFull(false); }} />
+            : <div className="grid h-full place-items-center text-sm text-neutral-500">Loading the map…</div>}
+        </div>
+      )}
     </div>
   );
 }
 
 // ------------------------------------------------------------ the map
 
-function WorldMap({ world, points, places, onPick }: { world: World; points: number[][]; places: Place[]; onPick: (p: Pick) => void }) {
+function WorldMap({ world, points, places, onPick, full = false, onClose }: {
+  world: World; points: number[][]; places: Place[]; onPick: (p: Pick) => void;
+  full?: boolean; onClose?: () => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: 400 });
   const [view, setView] = useState<View | null>(null);
   const drag = useRef<{ x: number; y: number; v: View; moved: boolean } | null>(null);
   const bubbles = useRef<{ x: number; y: number; r: number; n: number; lat: [number, number]; lon: [number, number] }[]>([]);
+  const labels = useRef<{ x: number; y: number; w: number; id: number; title: string }[]>([]);
 
   useEffect(() => {
     const el = box.current!;
@@ -148,13 +163,16 @@ function WorldMap({ world, points, places, onPick }: { world: World; points: num
       x.fillText(g.n > 999 ? `${Math.round(g.n / 100) / 10}k` : String(g.n), bx, by + 0.5);
       bubbles.current.push({ x: bx, y: by, r, n: g.n, lat: g.la, lon: g.lo });
     }
-    // names of places with photos
+    // names of places with photos (clickable: they navigate to that place's photos)
     x.font = "500 12px 'Segoe UI', sans-serif"; x.fillStyle = colors.text;
+    labels.current = [];
     const shown = places.slice(0, view.z > 20 ? 60 : view.z > 6 ? 25 : 10);
     for (const p of shown) {
       const sx = px(p.lon), sy = py(p.lat);
       if (sx < 0 || sy < 0 || sx > size.w || sy > size.h) continue;
       x.fillText(p.name, sx, sy - 26);
+      labels.current.push({ x: sx, y: sy - 26, w: x.measureText(p.name).width, id: p.id,
+        title: `${p.name}${p.country ? `, ${p.country}` : ""}` });
     }
   }, [world, points, places, view, size, colors]);
 
@@ -182,10 +200,12 @@ function WorldMap({ world, points, places, onPick }: { world: World; points: num
           const d = drag.current; drag.current = null;
           if (!d || d.moved || !view) return;
           const r = e.currentTarget.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+          const lab = [...labels.current].reverse().find((l) => Math.abs(cx - l.x) <= l.w / 2 + 6 && Math.abs(cy - l.y) <= 11);
+          if (lab) { onPick({ title: lab.title, place: lab.id }); return; }
           const b = bubbles.current.find((b) => Math.hypot(b.x - cx, b.y - cy) <= b.r + 2);
           if (!b) return;
           const spread = Math.max(b.lat[1] - b.lat[0], b.lon[1] - b.lon[0]) * view.z;
-          if (b.n > 1 && spread > 8 && view.z < 2500) { zoomAt(3, b.x, b.y); return; }
+          if (!full && b.n > 1 && spread > 8 && view.z < 2500) { zoomAt(3, b.x, b.y); return; }
           const pad = 0.0005;
           onPick({ title: `${b.n.toLocaleString()} photos here`, bbox: `${b.lat[0] - pad},${b.lon[0] - pad},${b.lat[1] + pad},${b.lon[1] + pad}` });
         }} />
@@ -193,7 +213,12 @@ function WorldMap({ world, points, places, onPick }: { world: World; points: num
         <button className="p-2 hover:bg-neutral-800" title="Zoom in" onClick={() => zoomAt(1.6, size.w / 2, size.h / 2)}><Icon name="plus" /></button>
         <button className="border-t border-neutral-700 p-2 hover:bg-neutral-800" title="Zoom out" onClick={() => zoomAt(1 / 1.6, size.w / 2, size.h / 2)}><Icon name="minus" /></button>
       </div>
-      <div className="absolute bottom-1.5 left-2 text-[10px] text-neutral-500">Map: Natural Earth (offline)</div>
+      {full && onClose && (
+        <button className="absolute left-3 top-3 flex items-center gap-1.5 rounded-xl border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-neutral-300 shadow hover:bg-neutral-800"
+          title="Back to the photos" onClick={onClose}><Icon name="x" className="h-4 w-4" />Back to photos</button>
+      )}
+      <div className="absolute bottom-1.5 left-2 text-[10px] text-neutral-500">
+        {full ? "Click a place name or a bubble to see its photos · drag to move · wheel to zoom · " : ""}Map: Natural Earth (offline)</div>
     </div>
   );
 }

@@ -30,6 +30,7 @@ MIGRATIONS: list[tuple[int, str]] = [
     (12, "schema_v12.sql"),
     (13, "schema_v13.sql"),
     (14, "schema_v14.sql"),
+    (15, "schema_v15.sql"),
 ]
 
 PRAGMAS = (

@@ -29,6 +29,11 @@ class NoteIn(BaseModel):
     note: str | None = None
 
 
+class PlaceIn(BaseModel):
+    media_ids: list[int]
+    place_id: int | None = None   # gazetteer town index; None = back to automatic (GPS)
+
+
 class PetNameIn(BaseModel):
     cluster: int | None = None
     pet_id: int | None = None
@@ -109,10 +114,37 @@ def register(app: FastAPI, db, settings, scanner) -> None:
 
     @app.get("/api/media/{media_id}/place")
     def media_place(media_id: int):
-        r = db.conn.execute("SELECT gps_lat, gps_lon FROM media WHERE id = ?", (media_id,)).fetchone()
-        if not r or r[0] is None or (r[0] == 0 and r[1] == 0):
+        r = db.conn.execute("SELECT gps_lat, gps_lon, place_id FROM media WHERE id = ?", (media_id,)).fetchone()
+        if not r:
             return None
-        return places.nearest(r[0], r[1])
+        if r[2] is not None:
+            info = places.place_info(r[2])
+            if info:
+                return info
+        if r[0] is None or (r[0] == 0 and r[1] == 0):
+            return None
+        return places.nearest(r[0], r[1]) | {"manual": False}
+
+    @app.post("/api/media/place")
+    def set_place(body: PlaceIn):
+        """Set (or clear, with place_id null) the place tag of photos, in bulk.
+        App-only: photo files are never changed. Returns the ids really changed."""
+        if body.place_id is not None and places.place_info(body.place_id) is None:
+            raise HTTPException(400, "No such place.")
+        if not body.media_ids:
+            return {"changed": 0, "ids": []}
+        ids: list[int] = []
+        with transaction(db.conn):
+            for i in range(0, len(body.media_ids), 900):
+                chunk = body.media_ids[i:i + 900]
+                inn = f"id IN ({','.join('?' * len(chunk))})"
+                hit = [r[0] for r in db.conn.execute(
+                    f"SELECT id FROM media WHERE {inn} AND place_id IS NOT ?", (*chunk, body.place_id))]
+                if hit:
+                    db.conn.execute(f"UPDATE media SET place_id = ? WHERE id IN ({','.join('?' * len(hit))})",
+                                    (body.place_id, *hit))
+                ids += hit
+        return {"changed": len(ids), "ids": ids}
 
     # ---------------------------------------------------------------- search by content (CLIP)
 
@@ -212,6 +244,14 @@ def register(app: FastAPI, db, settings, scanner) -> None:
     @app.get("/api/places")
     def place_list(limit: int = Query(300, ge=1, le=2000)):
         return places.place_list(db.conn, limit)
+
+    @app.get("/api/places/all")
+    def place_all(q: str = "", limit: int = Query(100, ge=1, le=200)):
+        """Every gazetteer town matching q, for the place picker (photo counts included)."""
+        counts = {k: len(v) for k, v in places._groups(db.conn).items()}
+        found = places.search_all(q, limit=100000)
+        found.sort(key=lambda p: (-counts.get(p["id"], 0), p["name"].lower()))
+        return [p | {"count": counts.get(p["id"], 0)} for p in found[:limit]]
 
     @app.get("/api/places/points")
     def place_points():

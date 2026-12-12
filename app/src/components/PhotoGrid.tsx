@@ -25,6 +25,7 @@ import Icon, { IconName } from "../lib/icons";
 import { markMedia } from "../api";
 import TopBar from "../lib/topbar";
 import CreateMenu from "./CreateMenu";
+import PlacePicker from "./PlacePicker";
 
 type Row =
   | { kind: "header"; s: number }
@@ -85,6 +86,7 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
   const [create, setCreate] = useState<CreateSource | null>(null);
   const [organize, setOrganize] = useState<CreateSource | null>(null);
   const [albumPick, setAlbumPick] = useState(false);
+  const [placePick, setPlacePick] = useState(false);
   const [reload, setReload] = useState(0);
   // A short message at the bottom left; with "Undo" when the action can be taken back.
   const [notice, setNoticeObj] = useState<{ text: string; undo?: () => Promise<unknown> } | null>(null);
@@ -541,6 +543,7 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
             }} /></div>}
           </span>
           <TB2 icon="heart" label="Favourite" active={allFav} onClick={() => mark({ favorite: !allFav })} />
+          <TB2 icon="pin" label="Set place" onClick={() => setPlacePick(true)} />
           <TB2 icon={filters.show === "archive" ? "unarchive" : "archive"} label={filters.show === "archive" ? "Unarchive" : "Archive"}
             onClick={() => mark({ archived: filters.show !== "archive" })} />
           <MoreMenu items={[
@@ -744,6 +747,9 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
           </div>
         </>
       )}
+      {placePick && <PlacePicker mediaIds={[...selected]} title={`Place for ${selected.size.toLocaleString()} selected photo${selected.size === 1 ? "" : "s"}`}
+        onClose={() => setPlacePick(false)}
+        onDone={(msg) => { setPlacePick(false); setNotice(msg); setSelected(new Set()); setReload((x) => x + 1); }} />}
       {editIds && <EditDialog mediaIds={editIds} onClose={() => setEditIds(null)}
         onSaved={(msg) => { setNotice(msg); setSelected(new Set()); setReload((x) => x + 1); }} />}
       {printIds && <PrintDialog mediaIds={printIds} onClose={() => setPrintIds(null)} />}

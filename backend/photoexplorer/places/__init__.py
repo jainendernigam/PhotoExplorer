@@ -42,7 +42,32 @@ def nearest(lat: float, lon: float) -> dict:
     i = int(np.argmax(xyz @ v))
     km = 6371 * math.acos(max(-1.0, min(1.0, float(xyz[i] @ v))))
     r = p[i]
-    return {"name": r[0], "state": r[5], "country": r[4], "km": round(km, 1)}
+    return {"id": i, "name": r[0], "state": r[5], "country": r[4], "km": round(km, 1)}
+
+
+def place_info(k: int) -> dict | None:
+    """One gazetteer town by index (a manual place override), or None if invalid."""
+    _, p = _places()
+    if k is None or not (0 <= int(k) < len(p)):
+        return None
+    r = p[int(k)]
+    return {"id": int(k), "name": r[0], "state": r[5], "country": r[4],
+            "lat": r[1], "lon": r[2], "km": 0.0, "manual": True}
+
+
+def search_all(q: str = "", limit: int = 100) -> list[dict]:
+    """Towns for the place picker: every gazetteer town matching ``q``
+    (name, state or country). Counts are added by the caller."""
+    _, p = _places()
+    t = (q or "").strip().lower()
+    alias = ALIASES.get(t, "")
+    out = []
+    for k, r in enumerate(p):
+        name, state, country = str(r[0]).lower(), str(r[5]).lower(), str(r[4]).lower()
+        if t and t not in name and t not in state and t not in country and not (alias and alias in name):
+            continue
+        out.append({"id": k, "name": r[0], "state": r[5], "country": r[4], "lat": r[1], "lon": r[2]})
+    return out[:limit]
 
 
 def nearest_many(points: np.ndarray, chunk: int = 4096) -> np.ndarray:
@@ -57,27 +82,44 @@ def nearest_many(points: np.ndarray, chunk: int = 4096) -> np.ndarray:
 
 
 def photo_points(conn: sqlite3.Connection, where: str = "m.status = 1 AND m.archived = 0", args=()) -> list[list]:
-    rows = conn.execute(f"SELECT m.id, m.gps_lat, m.gps_lon FROM media m WHERE {where} "
-                        "AND m.gps_lat IS NOT NULL AND m.gps_lon IS NOT NULL "
-                        "AND NOT (m.gps_lat = 0 AND m.gps_lon = 0)", args).fetchall()
-    return [[r[0], round(r[1], 4), round(r[2], 4)] for r in rows]
+    """[id, lat, lon] per photo that has a place: a manually chosen place wins
+    (its town's coordinates), otherwise the photo's GPS coordinates."""
+    rows = conn.execute(f"SELECT m.id, m.gps_lat, m.gps_lon, m.place_id FROM media m WHERE {where} "
+                        "AND ((m.gps_lat IS NOT NULL AND m.gps_lon IS NOT NULL "
+                        "AND NOT (m.gps_lat = 0 AND m.gps_lon = 0)) OR m.place_id IS NOT NULL)", args).fetchall()
+    _, p = _places()
+    out = []
+    for r in rows:
+        if r[3] is not None and 0 <= int(r[3]) < len(p):
+            out.append([r[0], round(p[int(r[3])][1], 4), round(p[int(r[3])][2], 4)])
+        else:
+            out.append([r[0], round(r[1], 4), round(r[2], 4)])
+    return out
 
 
 _cache: dict = {"stamp": None, "groups": {}}
 
 
 def _groups(conn: sqlite3.Connection) -> dict[int, list[int]]:
-    """Photo ids per nearest place (main view photos), cached until the library changes."""
-    stamp = tuple(conn.execute("SELECT count(*), coalesce(max(id), 0), coalesce(sum(archived), 0) FROM media "
-                               "WHERE status = 1 AND gps_lat IS NOT NULL").fetchone())
+    """Photo ids per place (main view photos), cached until the library changes.
+    A manually chosen place (media.place_id) wins over the nearest town to GPS."""
+    stamp = tuple(conn.execute("SELECT count(*), coalesce(max(id), 0), coalesce(sum(archived), 0), "
+                               "coalesce(sum(place_id), 0), coalesce(count(place_id), 0) FROM media "
+                               "WHERE status = 1 AND (gps_lat IS NOT NULL OR place_id IS NOT NULL)").fetchone())
     if _cache["stamp"] == stamp:
         return _cache["groups"]
-    pts = photo_points(conn)
+    rows = conn.execute("SELECT id, gps_lat, gps_lon, place_id FROM media "
+                        "WHERE status = 1 AND archived = 0 GROUP BY id").fetchall()
+    _, p = _places()
     groups: dict[int, list[int]] = {}
-    if pts:
-        near = nearest_many(np.array([[p[1], p[2]] for p in pts], np.float64))
-        for (mid, _, _), k in zip(pts, near):
-            groups.setdefault(int(k), []).append(mid)
+    auto = [r for r in rows if r[3] is None and r[1] is not None and not (r[1] == 0 and r[2] == 0)]
+    if auto:
+        near = nearest_many(np.array([[r[1], r[2]] for r in auto], np.float64))
+        for r, k in zip(auto, near):
+            groups.setdefault(int(k), []).append(r[0])
+    for r in rows:
+        if r[3] is not None and 0 <= int(r[3]) < len(p):
+            groups.setdefault(int(r[3]), []).append(r[0])
     _cache.update(stamp=stamp, groups=groups)
     return groups
 

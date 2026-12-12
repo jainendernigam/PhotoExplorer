@@ -1,6 +1,6 @@
-// The "Look" button at the top right: theme, layout, the opening animation and the Explorer "Open with" setting.
+// The "Look" button at the top right: theme, the opening animation and the Explorer "Open with" setting.
 import { useEffect, useRef, useState } from "react";
-import { LAYOUTS, setAppearance, SWATCH, THEMES, useAppearance } from "../lib/appearance";
+import { setAppearance, SWATCH, THEMES, useAppearance } from "../lib/appearance";
 import { post } from "../api";
 
 export type OpenWith = { available: boolean; enabled: boolean; reason: string | null };
@@ -28,7 +28,7 @@ export default function LookMenu({ openWith, onOpenWith }: {
 
   return (
     <div ref={box} className="relative z-40">
-      <button onClick={() => setOpen((o) => !o)} title="Theme and layout"
+      <button onClick={() => setOpen((o) => !o)} title="Theme"
         className="flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900/90 px-3 py-1 text-sm text-neutral-200 shadow hover:bg-neutral-800">
         {dots(look.theme)} Look
       </button>
@@ -42,15 +42,6 @@ export default function LookMenu({ openWith, onOpenWith }: {
                 {dots(v)} <span className="flex-1">{l}</span>{look.theme === v && "✓"}
               </button>
             ))}
-          </div>
-          <div>
-            <div className="mb-1 text-xs uppercase tracking-wide text-neutral-500">Layout</div>
-            <div className="flex gap-1">
-              {LAYOUTS.map(([v, l]) => (
-                <button key={v} onClick={() => setAppearance({ layout: v })}
-                  className={`flex-1 rounded px-2 py-1 ${look.layout === v ? "bg-sky-700 text-white" : "bg-neutral-800 hover:bg-neutral-700"}`}>{l}</button>
-              ))}
-            </div>
           </div>
           <div className="space-y-1 border-t border-neutral-800 pt-2 text-xs text-neutral-400">
             <label className="flex items-center justify-between gap-2">Memories strip in Library

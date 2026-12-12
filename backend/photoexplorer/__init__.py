@@ -1,3 +1,3 @@
 """Photo Explorer backend: scanner, index database and local API."""
 
-__version__ = "0.9.9"
+__version__ = "0.9.10"

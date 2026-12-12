@@ -56,6 +56,36 @@ def test_fav_archive_note_and_filters(lib):
     assert ids(q="garden") == [4]                    # notes are searchable
 
 
+def test_manual_place_override(lib):
+    from fastapi import HTTPException
+
+    from photoexplorer.features import PlaceIn
+    from photoexplorer.server import create_app
+    s, db = lib
+    c = db.conn
+    add(c, 1, datetime(2023, 3, 1), 19.07, 72.88)      # GPS at Mumbai
+    add(c, 2, datetime(2023, 3, 2))                    # no GPS at all
+    goa = places.search_all("goa")[0]
+    app = create_app(s, "t")
+    set_place = endpoint(app, "/api/media/place", "POST")
+    media_place = endpoint(app, "/api/media/{media_id}/place")
+
+    r = set_place(PlaceIn(media_ids=[1, 2], place_id=goa["id"]))   # bulk, all towns
+    assert r["changed"] == 2
+    assert set(places.place_ids(c, goa["id"])) == {1, 2}
+    assert places.search_ids(c, "goa") and set(places.search_ids(c, "goa")) >= {1, 2}
+    assert media_place(2)["name"] == goa["name"] and media_place(2)["manual"] is True
+    pts = {p[0]: p for p in places.photo_points(c)}
+    assert pts[2][1:] == [round(goa["lat"], 4), round(goa["lon"], 4)]   # no-GPS photo gets the town's point
+    assert [p for p in places.place_list(c) if p["id"] == goa["id"]][0]["count"] == 2
+    assert places.search_all("goa", 5)[0]["name"] == goa["name"]
+    with pytest.raises(HTTPException):
+        set_place(PlaceIn(media_ids=[1], place_id=10 ** 9))
+
+    assert set_place(PlaceIn(media_ids=[1, 2], place_id=None))["changed"] == 2   # back to automatic
+    assert media_place(1)["manual"] is False and media_place(2) is None
+
+
 def test_places_and_trips(lib):
     s, db = lib
     near = places.nearest(19.07, 72.88)              # Mumbai
