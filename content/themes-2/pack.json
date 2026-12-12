@@ -1,0 +1,39 @@
+{
+  "id": "themes-2",
+  "kind": "themes",
+  "version": 1,
+  "title": "Theme pack 2",
+  "description": "6 more slideshow themes: Golden Hour, Ocean Breeze, Autumn Leaves, Neon Nights, Film Noir, Pastel Dreams.",
+  "items": [
+    {
+      "id": "golden-hour", "name": "Golden Hour", "music": "warm-memories",
+      "description": "Warm sunset/sunrise glow with soft vignette and elegant serif captions.",
+      "options": {"transition": "fade", "seconds_per_photo": 4.0, "transition_s": 1.0, "ken_burns": true, "color": "warm", "vignette": 0.35, "frame": "blur", "font": "serif", "caption_where": "bottom-center", "caption_color": "#ffd27a", "title_background": "#2a0f05", "title_color": "#ffd27a"}
+    },
+    {
+      "id": "ocean-breeze", "name": "Ocean Breeze", "music": "calm-ambient",
+      "description": "Cool sea-blue tones with slow dissolves, perfect for beach and vacation photos.",
+      "options": {"transition": "dissolve", "seconds_per_photo": 4.0, "transition_s": 1.2, "ken_burns": true, "color": "cool", "vignette": 0.25, "frame": "blur", "font": "sans", "caption_where": "bottom-center", "caption_color": "#cfe6f2", "title_background": "#14232c", "title_color": "#cfe6f2"}
+    },
+    {
+      "id": "autumn-leaves", "name": "Autumn Leaves", "music": "warm-memories",
+      "description": "Rich fall colours—amber, rust and burnt orange—for autumn and harvest photos.",
+      "options": {"transition": "mixed", "seconds_per_photo": 3.5, "transition_s": 0.7, "ken_burns": true, "color": "warm", "vignette": 0.4, "frame": "blur", "font": "serif", "caption_where": "bottom-center", "caption_color": "#d9a441", "title_background": "#3e1a06", "title_color": "#d9a441"}
+    },
+    {
+      "id": "neon-nights", "name": "Neon Nights", "music": "celebration",
+      "description": "Bold neon colours and quick cuts for night city and party photos.",
+      "options": {"transition": "mixed", "seconds_per_photo": 2.0, "transition_s": 0.3, "ken_burns": true, "color": "vivid", "vignette": 0.5, "frame": "black", "font": "bold", "caption_where": "bottom-center", "caption_color": "#00ff88", "title_background": "#0a0a0a", "title_color": "#00ff88"}
+    },
+    {
+      "id": "film-noir", "name": "Film Noir", "music": "evening-glow",
+      "description": "High-contrast black and white with deep shadows for dramatic portraits.",
+      "options": {"transition": "dissolve", "seconds_per_photo": 4.5, "transition_s": 1.5, "ken_burns": true, "color": "mono", "vignette": 0.6, "frame": "black", "font": "serif", "caption_where": "bottom-center", "caption_color": "#e8e8e8", "title_background": "#000000", "title_color": "#ffffff"}
+    },
+    {
+      "id": "pastel-dreams", "name": "Pastel Dreams", "music": "music-box",
+      "description": "Soft pinks, lavenders and creams for baby and dreamy photos.",
+      "options": {"transition": "circleopen", "seconds_per_photo": 3.5, "ken_burns": true, "color": "faded", "frame": "white", "background": "#f3e5f5", "font": "hand", "caption_where": "bottom-center", "caption_color": "#ffffff", "title_background": "#f3e5f5", "title_color": "#8a4a63"}
+    }
+  ]
+}
