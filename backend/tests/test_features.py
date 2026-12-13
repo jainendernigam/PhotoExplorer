@@ -86,6 +86,16 @@ def test_manual_place_override(lib):
     assert media_place(1)["manual"] is False and media_place(2) is None
 
 
+def test_manali_in_gazetteer(lib):
+    # Manali/Kullu were missing from the Natural Earth town list, so Manali
+    # photos resolved to Simla 127 km away and could not be searched/tagged.
+    hits = places.search_all("manali", 5)
+    assert hits and hits[0]["name"] == "Manali" and hits[0]["country"] == "India"
+    assert places.nearest(32.2396, 77.1887)["name"] == "Manali"
+    assert places.nearest(31.957, 77.109)["name"] == "Kullu"
+    assert any(p["name"] == "Simla" for p in places.search_all("simla", 5))  # old ids towns stay
+
+
 def test_places_and_trips(lib):
     s, db = lib
     near = places.nearest(19.07, 72.88)              # Mumbai
