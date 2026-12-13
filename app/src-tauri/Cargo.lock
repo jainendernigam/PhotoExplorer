@@ -2311,7 +2311,7 @@ dependencies = [
 
 [[package]]
 name = "photo-explorer"
-version = "0.9.11"
+version = "0.9.12"
 dependencies = [
  "crc32fast",
  "native-tls",

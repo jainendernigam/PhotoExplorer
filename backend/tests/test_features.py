@@ -96,6 +96,39 @@ def test_manali_in_gazetteer(lib):
     assert any(p["name"] == "Simla" for p in places.search_all("simla", 5))  # old ids towns stay
 
 
+def test_split_cluster(lib):
+    from photoexplorer.server import create_app
+    s, db = lib
+    c = db.conn
+    for i in range(1, 6):
+        c.execute("INSERT INTO media(source_id, folder_id, path, filename, ext, kind, size, mtime_ns, added_at, "
+                  "status, sha256, taken_at, gps_lat, gps_lon, width, height, has_thumb) "
+                  "VALUES (1, 1, 'x/a{i}.jpg', 'a{i}.jpg', 'jpg', 'image', 1, 1, 0, 1, ?, 0, NULL, NULL, 4000, 3000, 1)"
+                  .format(i=i), (bytes([i]),))
+    # blob = 128-dim embedding
+    emb = bytes(128)
+    for i in range(1, 6):
+        c.execute("INSERT INTO faces(media_id, ordinal, x, y, w, h, score, sharpness, size_px, embedding, "
+                  "model, cluster_id, person_id, assigned_by) VALUES (?, 0, 0, 0, 10, 10, 1.0, 10.0, 100, ?, "
+                  "'sface', 1, NULL, NULL)", (i, emb))
+    app = create_app(s, "t")
+    split = endpoint(app, "/api/clusters/{cluster_id}/split", "POST")
+    from photoexplorer.server import SplitIn
+    # split faces 1,2,3 into a new cluster
+    r = split(cluster_id=1, body=SplitIn(face_ids=[1, 2, 3]))
+    assert r["new_cluster_id"] == 2
+    rows = {r[0]: r[1] for r in c.execute("SELECT id, cluster_id FROM faces ORDER BY id")}
+    assert {1, 2, 3} == {fid for fid, cid in rows.items() if cid == 2}
+    assert {4, 5} == {fid for fid, cid in rows.items() if cid == 1}
+    # invalid: face not in cluster, or empty
+    import pytest
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException):
+        split(cluster_id=1, body=SplitIn(face_ids=[99]))
+    with pytest.raises(HTTPException):
+        split(cluster_id=1, body=SplitIn(face_ids=[]))
+
+
 def test_places_and_trips(lib):
     s, db = lib
     near = places.nearest(19.07, 72.88)              # Mumbai

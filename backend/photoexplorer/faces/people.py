@@ -100,6 +100,30 @@ def merge_persons(conn: sqlite3.Connection, target_id: int, source_ids: list[int
     return n
 
 
+def split_cluster(conn: sqlite3.Connection, cluster_id: int, face_ids: list[int]) -> int:
+    """Split an unnamed face cluster in two: move ``face_ids`` into a new
+    unnamed cluster, leaving the rest where they are. Returns the new
+    cluster id. The original cluster keeps its name pending (if any)."""
+    if not face_ids:
+        return 0
+    marks = ",".join("?" * len(face_ids))
+    with transaction(conn):
+        owner = conn.execute(
+            "SELECT cluster_id FROM faces WHERE id = ? AND person_id IS NULL AND cluster_id = ?",
+            (face_ids[0], cluster_id)).fetchone()
+        if owner is None:
+            raise PeopleError("First face is not in that cluster.")
+        for fid in face_ids:
+            o = conn.execute(
+                "SELECT cluster_id FROM faces WHERE id = ? AND person_id IS NULL", (fid,)).fetchone()
+            if o is None or o[0] != cluster_id:
+                raise PeopleError(f"Face {fid} is not an ungrouped face in cluster {cluster_id}.")
+        new_id = conn.execute("SELECT coalesce(max(cluster_id), -1) + 1 FROM faces").fetchone()[0]
+        conn.execute(f"UPDATE faces SET cluster_id = ?, person_id = NULL, assigned_by = NULL "
+                     f"WHERE id IN ({marks}) AND cluster_id = ?", (new_id, *face_ids, cluster_id))
+    return new_id
+
+
 def assign_faces(conn: sqlite3.Connection, face_ids: list[int], person_id: int | None = None,
                  name: str | None = None) -> int:
     """User says: these faces are this person (by id, or by name, created if new)."""

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, Person, Stats } from "../api";
 import logo from "../assets/logo.png";
 
-const LENGTH = 3.6;                     // seconds of animation (then it waits for the engine)
+const LENGTH = 2.6;                     // seconds of animation (then it waits for the engine)
 const FLY = 0.65;                       // seconds for the logo to fly to the side pane
 const W = 720, H = 450;                 // drawing size (scaled to the window)
 const NAVY = "#141a2e";
@@ -101,6 +101,9 @@ export default function Splash({ ready, tune, onDone }: { ready: boolean; tune: 
     <div onClick={skip} title="Click to skip"
       className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center"
       style={{ background: NAVY, opacity: flying ? 0 : 1, transition: `opacity ${FLY}s ease-in` }}>
+      <button onClick={(e) => { e.stopPropagation(); skip(); }}
+        className="absolute top-4 right-4 z-[101] flex items-center gap-1.5 rounded-xl border border-white/20 bg-black/40 px-3 py-1 text-xs text-white/80 hover:bg-white/20 hover:text-white backdrop-blur"
+        title="Skip intro">Skip</button>
       <canvas ref={canvas} style={{ width: "min(92vw, 160vh)", aspectRatio: `${W} / ${H}`, maxWidth: 1100,
         opacity: fly ? 0 : 1, transition: "opacity 120ms" }} />
       {fly && (

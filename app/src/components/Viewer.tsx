@@ -174,7 +174,8 @@ export default function Viewer({ index, total, getItem, onIndex, onClose, onChan
             style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.z})`, transition: zoom.dragging ? "none" : "transform 120ms ease-out",
               cursor: picking ? undefined : zoom.z > 1 ? (zoom.dragging ? "grabbing" : "grab") : "zoom-in" }}>
             <img key={`${item.id}-${bust}`} ref={(el) => { imgRef.current = el; if (el !== imgEl) setImgEl(el); }} src={sharp ?? shownSrc}
-              className={`block max-h-[100vh] max-w-full object-contain ${animated && item.width ? "min-h-[40vh]" : ""}`} draggable={false} />
+              className={`block max-h-[100vh] max-w-full object-contain ${animated && item.width ? "min-h-[40vh]" : ""}`} draggable={false}
+              decoding="async" />
             {showFaces && detail?.faces.map((f) => (
               <button key={f.id} onClick={() => !zoom.moved() && setEditing(f)}
                 className={`absolute border-2 ${f.person ? "border-sky-400" : "border-white/60"} hover:border-amber-400`}

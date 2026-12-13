@@ -504,9 +504,17 @@ function ClusterPage({ cluster, people, onBack, act }: {
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 bg-neutral-950 py-2 text-sm">
         <span className="text-neutral-400">{sel.size ? `${sel.size} selected` : "Or select some faces to name just those."}</span>
         {sel.size > 0 && (
-          <NameInput people={people} placeholder="These are…" onSubmit={async (n) => {
-            await act(() => assign(n, [...sel])); clear(); reload();
-          }} />
+          <>
+            <NameInput people={people} placeholder="These are…" onSubmit={async (n) => {
+              await act(() => assign(n, [...sel])); clear(); reload();
+            }} />
+            <button className="rounded bg-neutral-800 px-3 py-1 hover:bg-neutral-700 text-xs"
+              title="Split the selected faces into their own unnamed group"
+              onClick={async () => {
+                await act(() => post(`/api/clusters/${cluster.cluster_id}/split`, { face_ids: [...sel] }));
+                clear(); reload();
+              }}>Split into new group</button>
+          </>
         )}
       </div>
       <FaceGrid faces={unnamed} selected={sel} toggle={toggle} />

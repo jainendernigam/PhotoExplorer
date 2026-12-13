@@ -319,6 +319,10 @@ class MergeIn(BaseModel):
     source_ids: list[int]
 
 
+class SplitIn(BaseModel):
+    face_ids: list[int]
+
+
 class AssignIn(BaseModel):
     face_ids: list[int]
     person_id: int | None = None
@@ -1262,6 +1266,14 @@ def create_app(settings: Settings, token: str) -> FastAPI:
     @app.post("/api/clusters/{cluster_id}/name")
     def name_cluster(cluster_id: int, body: NameIn):
         return _people_call(people.name_cluster, cluster_id, body.name)
+
+    @app.post("/api/clusters/{cluster_id}/split")
+    def split_cluster(cluster_id: int, body: SplitIn):
+        """Split an unnamed cluster in two: move ``face_ids`` into a new
+        unnamed cluster. Returns the new cluster id."""
+        if not body.face_ids:
+            raise HTTPException(400, "Give face_ids")
+        return {"new_cluster_id": _people_call(people.split_cluster, cluster_id, body.face_ids)}
 
     @app.get("/api/faces")
     def list_faces(person_id: int | None = None, cluster_id: int | None = None,
