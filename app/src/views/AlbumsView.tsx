@@ -28,13 +28,13 @@ export default function AlbumsView() {
   return (
     <div className="h-full overflow-y-auto p-5 space-y-5">
       <TopBar>
-        <span className="font-semibold">Albums</span>
+        <span className="font-semibold tracking-tight">Albums</span>
         <span className="text-xs text-neutral-500">{albums.length} albums · adding or removing photos never touches the files</span>
         <span className="flex-1" />
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New album name"
           onKeyDown={(e) => e.key === "Enter" && name.trim() && act(async () => { await post("/api/albums", { name }); setName(""); })}
-          className="w-52 rounded bg-neutral-900 px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-sky-500" />
-        <button className="rounded bg-sky-700 px-3 py-1.5 text-sm hover:bg-sky-600 disabled:opacity-40" disabled={!name.trim()}
+          className="pe-search w-56 px-4 py-2 text-sm outline-none placeholder:text-neutral-500" />
+        <button className="rounded-full bg-sky-600 px-4 py-2 text-sm font-medium hover:bg-sky-500 disabled:opacity-40" disabled={!name.trim()}
           onClick={() => act(async () => { await post("/api/albums", { name }); setName(""); })}>New album</button>
       </TopBar>
       {err && <p className="text-sm text-red-400">{err}</p>}
@@ -45,12 +45,15 @@ export default function AlbumsView() {
       )}
       <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))" }}>
         {albums.map((a) => (
-          <button key={a.id} className="group text-left" onClick={() => setOpen(a)}>
-            <div className="aspect-square overflow-hidden rounded-lg bg-neutral-800 ring-2 ring-transparent group-hover:ring-sky-500">
-              {a.cover_media_id && <img src={thumbUrl(a.cover_media_id)} className="h-full w-full object-cover" />}
+          <button key={a.id} className="pe-card group text-left" onClick={() => setOpen(a)}>
+            <div className="pe-cover aspect-square">
+              {a.cover_media_id ? <img src={thumbUrl(a.cover_media_id)} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                : <div className="grid h-full w-full place-items-center text-neutral-600"><span className="text-3xl">▤</span></div>}
             </div>
-            <div className="mt-1 truncate text-sm">{a.name}</div>
-            <div className="text-xs text-neutral-500">{a.photos.toLocaleString()} photos</div>
+            <div className="space-y-0.5 px-3.5 py-3">
+              <div className="truncate text-sm font-medium text-neutral-100">{a.name}</div>
+              <div className="text-xs text-neutral-500">{a.photos.toLocaleString()} photos</div>
+            </div>
           </button>
         ))}
       </div>

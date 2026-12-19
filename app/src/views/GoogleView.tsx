@@ -25,22 +25,24 @@ export default function GoogleView({ onChanged }: { onChanged: () => void }) {
   };
   if (!st) return <p className="p-6 text-neutral-500">Loading…</p>;
   const imp = st.import;
-  const input = "w-full rounded bg-neutral-800 px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-sky-500";
+  const input = "w-full rounded-xl border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm outline-none transition focus:border-sky-500";
+  const primary = "rounded-full bg-sky-600 px-4 py-2 text-sm font-medium hover:bg-sky-500 disabled:opacity-40";
+  const secondary = "pe-pill px-3.5 py-2 text-sm hover:bg-neutral-800 disabled:opacity-40";
 
   return (
     <div className="h-full max-w-3xl overflow-y-auto p-5 space-y-6">
       <header className="space-y-1">
-        <TopBar><span className="font-semibold">Google Photos</span></TopBar>
+        <TopBar><span className="font-semibold tracking-tight">Google Photos</span></TopBar>
         <p className="text-sm text-neutral-400">
           Bring photos from Google Photos into this library. Google only lets apps import photos <b>you pick</b> in
           Google's own picker (since March 2025, apps cannot read a whole Google Photos library). Picked photos are
           downloaded at full quality into a folder on this PC and then browse, group and export like any other photo.
         </p>
       </header>
-      {err && <p className="rounded bg-red-950 p-2 text-sm text-red-300">{err}</p>}
+      {err && <p className="rounded-xl border border-red-900/60 bg-red-950/50 px-3 py-2 text-sm text-red-300">{err}</p>}
 
-      <section className="space-y-3 rounded-lg bg-neutral-900 p-4">
-        <h2 className="font-medium">1. Your Google client ID {st.configured && <span className="text-sm text-emerald-400">✓ saved</span>}</h2>
+      <section className="pe-panel space-y-3 p-5">
+        <h2 className="font-semibold text-neutral-100">1. Your Google client ID {st.configured && <span className="text-sm font-normal text-emerald-400">✓ saved</span>}</h2>
         {!st.configured || !st.connected ? (
           <>
             <ol className="list-decimal space-y-1 pl-5 text-sm text-neutral-400">
@@ -53,39 +55,39 @@ export default function GoogleView({ onChanged }: { onChanged: () => void }) {
             {st.configured && <p className="text-xs text-neutral-500">Saved: {st.client_id}. Enter new values to replace it.</p>}
             <input className={input} placeholder="Client ID (…apps.googleusercontent.com)" value={clientId} onChange={(e) => setClientId(e.target.value)} />
             <input className={input} placeholder="Client secret" type="password" value={secret} onChange={(e) => setSecret(e.target.value)} />
-            <button className="rounded bg-neutral-700 px-3 py-1.5 text-sm hover:bg-neutral-600 disabled:opacity-40" disabled={!clientId || !secret}
+            <button className={secondary} disabled={!clientId || !secret}
               onClick={() => act(async () => { await post("/api/gphotos/client", { client_id: clientId, client_secret: secret }); setSecret(""); })}>Save</button>
             <p className="text-xs text-neutral-500">Stored encrypted for your Windows user on this PC only.</p>
           </>
         ) : <p className="text-sm text-neutral-400">{st.client_id}</p>}
       </section>
 
-      <section className="space-y-3 rounded-lg bg-neutral-900 p-4">
-        <h2 className="font-medium">2. Sign in {st.connected && <span className="text-sm text-emerald-400">✓ connected</span>}</h2>
+      <section className="pe-panel space-y-3 p-5">
+        <h2 className="font-semibold text-neutral-100">2. Sign in {st.connected && <span className="text-sm font-normal text-emerald-400">✓ connected</span>}</h2>
         {st.connected ? (
-          <button className="rounded bg-neutral-800 px-3 py-1.5 text-sm hover:bg-neutral-700" onClick={() => act(() => post("/api/gphotos/disconnect"))}>Disconnect</button>
+          <button className={secondary} onClick={() => act(() => post("/api/gphotos/disconnect"))}>Disconnect</button>
         ) : (
           <>
             <p className="text-sm text-neutral-400">Opens Google's sign-in page in your web browser. This app never sees your password; it only asks for read access to photos you pick.</p>
-            <button className="rounded bg-sky-700 px-3 py-1.5 text-sm hover:bg-sky-600 disabled:opacity-40" disabled={!st.configured || st.login_state === "waiting"}
+            <button className={primary} disabled={!st.configured || st.login_state === "waiting"}
               onClick={() => act(() => post("/api/gphotos/connect"))}>{st.login_state === "waiting" ? "Waiting for the browser…" : "Sign in with Google"}</button>
             {st.login_state === "error" && <p className="text-sm text-red-400">{st.login_error}</p>}
           </>
         )}
       </section>
 
-      <section className="space-y-3 rounded-lg bg-neutral-900 p-4">
-        <h2 className="font-medium">3. Pick photos to import</h2>
+      <section className="pe-panel space-y-3 p-5">
+        <h2 className="font-semibold text-neutral-100">3. Pick photos to import</h2>
         <div className="flex items-center gap-2 text-sm">
           <span className="text-neutral-400">Save into</span>
           <span className="min-w-0 flex-1 truncate" title={folder ?? st.default_folder}>{folder ?? st.default_folder}</span>
-          <button className="rounded bg-neutral-800 px-2 py-1 hover:bg-neutral-700" onClick={async () => setFolder(await pickFolder("Import Google Photos into"))}>Change…</button>
+          <button className={secondary} onClick={async () => setFolder(await pickFolder("Import Google Photos into"))}>Change…</button>
         </div>
         <div className="flex gap-2">
-          <button className="rounded bg-sky-700 px-3 py-1.5 text-sm hover:bg-sky-600 disabled:opacity-40" disabled={!st.connected || !!busy}
+          <button className={primary} disabled={!st.connected || !!busy}
             onClick={() => act(() => post("/api/gphotos/import", { folder }))}>Open Google Photos picker</button>
           {busy && imp.state !== "idle" && (
-            <button className="rounded bg-neutral-800 px-3 py-1.5 text-sm hover:bg-neutral-700" onClick={() => act(() => post("/api/gphotos/import/cancel"))}>Cancel</button>
+            <button className={secondary} onClick={() => act(() => post("/api/gphotos/import/cancel"))}>Cancel</button>
           )}
         </div>
         {imp.state !== "idle" && (

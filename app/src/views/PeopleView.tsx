@@ -75,7 +75,7 @@ export default function PeopleView({ busy, scanState, onChanged, openId }: {
   return (
     <div className="h-full space-y-7 overflow-y-auto p-5">
       <TopBar>
-        <label className="pe-search flex min-w-[12rem] max-w-sm flex-1 items-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-3 py-1.5 focus-within:ring-1 focus-within:ring-sky-500">
+        <label className="pe-search flex min-w-[12rem] max-w-sm flex-1 items-center gap-2 px-4 py-2">
           <Icon name="search" className="h-4 w-4 text-neutral-500" />
           <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search people" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
         </label>
@@ -122,7 +122,7 @@ export default function PeopleView({ busy, scanState, onChanged, openId }: {
       )}
 
       <section>
-        <h2 className="mb-3 text-xs uppercase tracking-wide text-neutral-400">Named ({shownPeople.length})</h2>
+        <h2 className="pe-kicker mb-3">Named ({shownPeople.length})</h2>
         {people.length === 0 && <p className="text-sm text-neutral-500">Name a group below to start.</p>}
         <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))" }}>
           {shownPeople.map((p) => (
@@ -137,7 +137,7 @@ export default function PeopleView({ busy, scanState, onChanged, openId }: {
 
       {pets.length > 0 && !f && (
         <section>
-          <h2 className="mb-3 flex items-center gap-1.5 text-xs uppercase tracking-wide text-neutral-400"><Icon name="paw" className="h-4 w-4" />Pets</h2>
+          <h2 className="pe-kicker mb-3 flex items-center gap-1.5"><Icon name="paw" className="h-4 w-4" />Pets</h2>
           <div className="flex gap-4 overflow-x-auto pb-1">
             {pets.map((p) => (
               <button key={p.id} className="w-24 shrink-0 text-center" onClick={() => openLibrary({ pet: String(p.id), label: p.name ?? "Pet" })}>
@@ -152,7 +152,7 @@ export default function PeopleView({ busy, scanState, onChanged, openId }: {
 
       {!f && (
         <section>
-          <h2 className="mb-3 text-xs uppercase tracking-wide text-neutral-400">Unnamed groups ({shownGroups.length})</h2>
+          <h2 className="pe-kicker mb-3">Unnamed groups ({shownGroups.length})</h2>
           {shownGroups.length === 0 && (people.length === 0
             ? <Empty compact icon="search" title="No faces found yet"
                 hint="Faces are found after a scan, in photos with people in them. Groups of the same face then wait here for a name." />
@@ -169,8 +169,8 @@ export default function PeopleView({ busy, scanState, onChanged, openId }: {
 
       {status && status.ungrouped > 0 && !f && (
         <section>
-          <h2 className="mb-3 text-xs uppercase tracking-wide text-neutral-400">Not in any group</h2>
-          <button className="rounded-lg bg-neutral-900 px-3 py-2 text-sm hover:bg-neutral-800"
+          <h2 className="pe-kicker mb-3">Not in any group</h2>
+          <button className="pe-pill bg-neutral-900 px-3.5 py-2 text-sm hover:bg-neutral-800"
             onClick={() => setSel({ cluster: { cluster_id: -1, faces: status.ungrouped, sample_face_ids: [] } })}>
             {status.ungrouped.toLocaleString()} faces did not match any group. Show them ›
           </button>
@@ -248,7 +248,7 @@ function ReviewPage({ onBack, personId, onChanged }: { onBack?: () => void; pers
     onChanged?.();
   };
   const card = (s: Suggestion) => (
-    <div key={s.face_id} className="rounded-xl bg-neutral-900 p-2 text-center ring-1 ring-neutral-800">
+    <div key={s.face_id} className="pe-card p-3 text-center">
       <button onClick={() => setPhoto(s.media_id)} title="See the whole photo"><img src={chipUrl(s.face_id)} alt="" className="mx-auto h-24 w-24 rounded-full object-cover" /></button>
       <div className="mt-1 text-sm">Is this <b>{s.person_name}</b>?</div>
       <div className="mt-2 flex justify-center gap-1.5 text-sm">
@@ -321,9 +321,9 @@ function ClusterRow({ c, people, busy, onOpen, onName, onHide }: {
   c: Cluster; people: Person[]; busy: boolean; onOpen: () => void; onName: (n: string) => void; onHide: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-neutral-900 p-2">
+    <div className="pe-card flex flex-wrap items-center gap-3 p-3">
       <button className="flex gap-1" onClick={onOpen} title="Show all faces in this group">
-        {c.sample_face_ids.slice(0, 8).map((id) => <Chip key={id} faceId={id} className="h-14 w-14 rounded" />)}
+        {c.sample_face_ids.slice(0, 8).map((id) => <Chip key={id} faceId={id} className="h-14 w-14 rounded-lg" />)}
       </button>
       <div className="text-xs text-neutral-400 w-20">{c.faces} faces</div>
       <NameInput people={people} onSubmit={onName} disabled={busy} />
@@ -541,11 +541,12 @@ function FaceModelCard({ busy, onUse }: { busy: boolean; onUse: () => void }) {
   }, [running, load]);
   if (!m) return null;
   return (
-    <div className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-3 text-sm">
+    <div className="pe-panel max-w-2xl p-3.5 text-sm">
       <button className="flex w-full items-center gap-2 text-left" onClick={() => setOpen((v) => !v)}>
+        <Icon name="people" className="h-4 w-4 shrink-0 text-neutral-500" />
         <span className="flex-1">Face recognition: <b>{MODEL_NAMES[m.current]}</b>
           {m.current === "sface" && <span className="text-neutral-400"> · missing people? Try a better model</span>}</span>
-        <span className="text-neutral-500">{open ? "▴" : "▾"}</span>
+        <Icon name={open ? "chevronUp" : "chevronDown"} className="h-4 w-4 shrink-0 text-neutral-500" />
       </button>
       {open && (
         <div className="mt-3 space-y-2">

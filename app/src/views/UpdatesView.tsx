@@ -41,32 +41,32 @@ export default function UpdatesView() {
   return (
     <div className="h-full space-y-5 overflow-y-auto p-5">
       <header>
-        <TopBar><span className="font-semibold">Update software</span></TopBar>
+        <TopBar><span className="font-semibold tracking-tight">Update software</span></TopBar>
         <p className="text-sm text-neutral-400">
           Photo Explorer {st.current_version}. Checking and downloading happen only when you click; your photos and library are never sent anywhere.
         </p>
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button className="rounded bg-sky-600 px-4 py-2 text-sm font-medium hover:bg-sky-500 disabled:opacity-40"
+        <button className="rounded-full bg-sky-600 px-4 py-2 text-sm font-medium hover:bg-sky-500 disabled:opacity-40"
           disabled={checking || running || !st.manifest_url} onClick={check}>{checking ? "Checking…" : "Check for updates"}</button>
         {st.checked_at && !running && (todo.length > 0 || appNew) && (
-          <button className="rounded bg-emerald-600 px-4 py-2 text-sm font-medium hover:bg-emerald-500"
+          <button className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium hover:bg-emerald-500"
             onClick={() => act(() => post("/api/updates/install", { packs: null, app: true }))}>
             Download {[appNew && "the new version", todo.length && `${todo.length} pack${todo.length === 1 ? "" : "s"}`].filter(Boolean).join(" and ")}
           </button>
         )}
         {st.checked_at && <span className="text-xs text-neutral-500">Checked {new Date(st.checked_at * 1000).toLocaleTimeString()}</span>}
-        <button className="ml-auto text-xs text-neutral-500 hover:text-neutral-300" onClick={() => setShowUrl((v) => !v)}>Update address…</button>
+        <button className="ml-auto text-xs text-neutral-400 hover:text-neutral-200" onClick={() => setShowUrl((v) => !v)}>Update address…</button>
       </div>
 
       {(showUrl || !st.manifest_url) && (
-        <div className="space-y-2 rounded-lg bg-neutral-900 p-3 text-sm">
+        <div className="pe-panel space-y-2 p-4 text-sm">
           <p className="text-neutral-400">{st.manifest_url ? "Where updates come from:" : "No update address is set yet. Paste the address of the manifest file:"}</p>
           <div className="flex gap-2">
             <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://github.com/<owner>/<repo>/releases/latest/download/manifest.json"
-              className="flex-1 rounded bg-neutral-800 px-2 py-1 outline-none focus:ring-1 focus:ring-sky-500" />
-            <button className="rounded bg-neutral-800 px-3 py-1 hover:bg-neutral-700"
+              className="flex-1 rounded-xl border border-neutral-800 bg-neutral-950 px-3 py-2 outline-none transition focus:border-sky-500" />
+            <button className="pe-pill px-3.5 py-2 hover:bg-neutral-800"
               onClick={() => act(() => post<UpdateStatus>("/api/updates/url", { url }))}>Save</button>
           </div>
         </div>
@@ -80,10 +80,10 @@ export default function UpdatesView() {
       {err && <p className="text-sm text-red-400">{err}</p>}
 
       {(running || job.state === "done" || job.state === "cancelled" || job.state === "error") && job.total > 0 && (
-        <div className="space-y-2 rounded-lg bg-neutral-900 p-4 text-sm">
+        <div className="pe-panel space-y-2 p-4 text-sm">
           <div className="flex items-center gap-3">
             <span className="flex-1">{running ? `${job.message} (${job.done + 1} of ${job.total})` : job.state === "done" ? "Downloads finished." : job.state === "cancelled" ? "Stopped." : job.message}</span>
-            {running && <button className="rounded bg-neutral-800 px-3 py-1 hover:bg-neutral-700" onClick={() => act(() => post("/api/updates/cancel"))}>Stop</button>}
+            {running && <button className="pe-pill px-3.5 py-1.5 hover:bg-neutral-800" onClick={() => act(() => post("/api/updates/cancel"))}>Stop</button>}
           </div>
           {running && (
             <>
@@ -96,7 +96,7 @@ export default function UpdatesView() {
       )}
 
       {st.app && (
-        <section className="rounded-lg bg-neutral-900 p-4 text-sm">
+        <section className="pe-panel p-4 text-sm">
           <div className="flex items-center gap-3">
             <div className="flex-1">
               <div className="font-medium">Photo Explorer {st.app.version}</div>
@@ -114,7 +114,7 @@ export default function UpdatesView() {
               )}
             </div>
             {st.app.ready && st.can_apply && (
-              <button className="rounded bg-emerald-600 px-4 py-2 font-medium hover:bg-emerald-500" onClick={restart}>Restart to update</button>
+              <button className="rounded-full bg-emerald-600 px-4 py-2 font-medium hover:bg-emerald-500" onClick={restart}>Restart to update</button>
             )}
           </div>
         </section>
@@ -122,10 +122,10 @@ export default function UpdatesView() {
 
       {st.packs.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-xs uppercase tracking-wide text-neutral-400">Themes and music</h2>
+          <h2 className="pe-kicker">Themes and music</h2>
           <ul className="space-y-2">
             {st.packs.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 rounded-lg bg-neutral-900 p-3 text-sm">
+              <li key={p.id} className="flex items-center gap-3 rounded-xl border border-neutral-800 bg-neutral-900 p-3 text-sm">
                 <span className="text-xl">{p.kind === "music" ? "🎵" : "🎨"}</span>
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">{p.title}</div>
@@ -134,7 +134,7 @@ export default function UpdatesView() {
                   </div>
                 </div>
                 {p.state === "installed" ? <span className="text-xs text-emerald-400">Installed</span> : (
-                  <button className="rounded bg-neutral-800 px-3 py-1 hover:bg-neutral-700 disabled:opacity-40" disabled={running}
+                  <button className="pe-pill px-3.5 py-1.5 hover:bg-neutral-800 disabled:opacity-40" disabled={running}
                     onClick={() => act(() => post("/api/updates/install", { packs: [p.id], app: false }))}>
                     {p.state === "update" ? "Update" : "Download"}
                   </button>
@@ -146,13 +146,13 @@ export default function UpdatesView() {
       )}
 
       <section className="space-y-2 text-sm">
-        <h2 className="text-xs uppercase tracking-wide text-neutral-400">On this computer</h2>
+        <h2 className="pe-kicker">On this computer</h2>
         {st.installed.length === 0 ? <p className="text-neutral-500">No packs yet: the 10 built-in themes are always there.</p> : (
           <ul className="space-y-1 text-neutral-300">
             {st.installed.map((p) => <li key={p.id}>{p.kind === "music" ? "🎵" : "🎨"} {p.title} <span className="text-xs text-neutral-500">v{p.version}</span></li>)}
           </ul>
         )}
-        <button className="rounded bg-neutral-800 px-3 py-1 hover:bg-neutral-700" onClick={() => act(() => post("/api/music/open-folder"))}>
+        <button className="pe-pill self-start px-3.5 py-2 hover:bg-neutral-800" onClick={() => act(() => post("/api/music/open-folder"))}>
           Open my music folder</button>
         <p className="text-xs text-neutral-500">Songs you put in this folder (MP3, M4A, WAV, FLAC, OGG) appear in the music list of every slideshow.</p>
       </section>

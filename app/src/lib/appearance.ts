@@ -8,13 +8,11 @@ export type Appearance = { theme: AppTheme; layout: AppLayout; sideClosed: boole
 export const THEMES: [AppTheme, string][] = [
   ["dark", "Dark"], ["light", "Light"], ["midnight", "Midnight"],
 ];
-const COLORFUL: AppTheme[] = ["midnight"];
-const DARK: AppTheme[] = ["dark", "midnight"];
 export const LAYOUTS: [AppLayout, string][] = [["gallery", "Gallery"]];
 // Colour dots shown on the Look button for each theme.
 export const SWATCH: Record<AppTheme, string[]> = {
-  dark: ["#171717", "#38bdf8"], light: ["#ffffff", "#2563eb"],
-  midnight: ["#0f172a", "#3b82f6"],
+  dark: ["#0f1216", "#3b82f6"], light: ["#ffffff", "#2563eb"],
+  midnight: ["#0f1216", "#3b82f6"],
 };
 
 const KEY = "pe.appearance";
@@ -40,9 +38,10 @@ function load(): Appearance {
 function apply(a: Appearance): void {
   const el = document.documentElement;
   el.dataset.theme = a.theme;
-  el.dataset.tone = DARK.includes(a.theme) ? "dark" : "light";
-  if (COLORFUL.includes(a.theme)) el.dataset.colorful = ""; else delete el.dataset.colorful;
+  el.dataset.tone = a.theme === "light" ? "light" : "dark";
+  delete el.dataset.colorful;
   delete el.dataset.multi;
+  delete el.dataset.peSide;
 }
 apply(current);
 

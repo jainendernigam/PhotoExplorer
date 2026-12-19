@@ -207,8 +207,8 @@ function GroupCard({ g, disabled, method, onDone, onError }: {
   };
 
   return (
-    <div className="rounded-lg bg-neutral-900 p-3">
-      <div className="mb-2 flex flex-wrap items-center gap-3 text-sm">
+    <div className="pe-panel p-3.5">
+      <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
         <span className="font-medium">{g.size} {g.kind === "exact" ? "identical files" : "photos"}</span>
         {g.taken && <span className="text-neutral-500">{fmtTaken(g.taken)}</span>}
         <span className="flex-1" />
@@ -237,8 +237,8 @@ function MemberTile({ m, keep, sharpest, showCopies, onToggle, onOpen }: {
   m: DupMember; keep: boolean; sharpest: boolean; showCopies: boolean; onToggle: () => void; onOpen: () => void;
 }) {
   return (
-    <div className={`w-52 shrink-0 rounded-md border-2 p-1 ${keep ? "border-emerald-600" : "border-red-700"}`}>
-      <button className="relative block aspect-square w-full overflow-hidden rounded bg-neutral-800" onClick={onOpen} title="Compare side by side">
+    <div className={`w-52 shrink-0 rounded-xl border-2 p-1.5 ${keep ? "border-emerald-600/80 bg-emerald-500/5" : "border-red-700/80 bg-red-500/5"}`}>
+      <button className="relative block aspect-square w-full overflow-hidden rounded-lg bg-neutral-800" onClick={onOpen} title="Compare side by side">
         {m.has_thumb ? <img src={thumbUrl(m.id)} loading="lazy" className="h-full w-full object-contain" /> : null}
         {sharpest && <span className="absolute left-1 top-1 rounded bg-black/70 px-1 text-[10px] text-sky-300">sharpest</span>}
       </button>

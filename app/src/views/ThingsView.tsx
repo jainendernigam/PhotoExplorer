@@ -56,7 +56,7 @@ export default function ThingsView({ busy, refreshKey }: { busy: boolean; refres
   return (
     <div className="h-full space-y-7 overflow-y-auto p-5">
       <header className="flex items-center gap-3">
-        <TopBar><span className="font-semibold">Things</span></TopBar>
+        <TopBar><span className="font-semibold tracking-tight">Things</span></TopBar>
         <span className="text-sm text-neutral-400">Photos sorted by what is in them</span>
       </header>
       {msg && <p className="text-sm text-emerald-400">{msg} <button onClick={() => setMsg(null)}>✕</button></p>}
@@ -102,21 +102,23 @@ export default function ThingsView({ busy, refreshKey }: { busy: boolean; refres
       )}
 
       <section>
-        <h2 className="mb-3 text-xs uppercase tracking-wide text-neutral-400">Categories</h2>
+        <h2 className="pe-kicker mb-3">Categories</h2>
         {cats.length === 0 && <p className="text-sm text-neutral-500">{smart?.available ? "Nothing sorted yet." : "Appears once search by content is set up."}</p>}
         <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}>
           {cats.map((c) => (
             <button key={c.tag} onClick={() => setPick({ title: c.label, filters: { tag: c.tag } })}
-              className="group overflow-hidden rounded-2xl bg-neutral-900 text-left ring-1 ring-neutral-800 hover:ring-sky-500">
-              <img src={thumbUrl(c.cover)} alt="" loading="lazy" className="aspect-square w-full object-cover transition-transform group-hover:scale-105" />
-              <div className="px-3 py-2"><div className="font-medium">{c.label}</div><div className="text-xs text-neutral-500">{c.count.toLocaleString()} photos</div></div>
+              className="pe-card group text-left">
+              <div className="pe-cover aspect-square rounded-b-none">
+                <img src={thumbUrl(c.cover)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+              </div>
+              <div className="space-y-0.5 px-3.5 py-3"><div className="truncate font-medium text-neutral-100">{c.label}</div><div className="text-xs text-neutral-500">{c.count.toLocaleString()} photos</div></div>
             </button>
           ))}
         </div>
       </section>
 
       <section>
-        <h2 className="mb-3 flex items-center gap-2 text-xs uppercase tracking-wide text-neutral-400"><Icon name="paw" className="h-4 w-4" />Pets</h2>
+        <h2 className="pe-kicker mb-3 flex items-center gap-2"><Icon name="paw" className="h-4 w-4" />Pets</h2>
         {pets.named.length + pets.groups.length === 0 && <p className="text-sm text-neutral-500">No pets found yet.</p>}
         <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))" }}>
           {pets.named.map((p) => (

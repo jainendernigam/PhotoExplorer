@@ -4,8 +4,8 @@
 // lets you name or correct it. Zoom: mouse wheel or pinch (around the pointer),
 // double-click, + / - / 0 keys; drag to move around a zoomed photo. L starts a slideshow,
 // H adds to (or removes from) favourites.
-import { useEffect, useRef, useState } from "react";
-import { api, bigPreviewUrl, chipUrl, markMedia, EditInfo, Face, fileUrl, FramesInfo, frameUrl, Media, MediaDetail, Person, post, previewUrl } from "../api";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { api, bigPreviewUrl, chipUrl, markMedia, EditInfo, Face, fileUrl, FramesInfo, frameUrl, Media, MediaDetail, Person, post, previewUrl, thumbUrl } from "../api";
 import EditDialog from "./EditDialog";
 import Slideshow from "./Slideshow";
 import PrintDialog from "./PrintDialog";
@@ -46,6 +46,18 @@ export default function Viewer({ index, total, getItem, onIndex, onClose, onChan
   const details = useDetails(item?.kind === "video" ? undefined : item?.id, showInfo);
   const zoom = useZoom(item?.id);
   const [show, setShow] = useState(slideshow);
+  // The photograph is fitted to the space between the top bar and the filmstrip,
+  // which changes when the info drawer opens or the window is resized.
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [stageH, setStageH] = useState(0);
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setStageH(el.clientHeight));
+    ro.observe(el);
+    setStageH(el.clientHeight);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -162,87 +174,149 @@ export default function Viewer({ index, total, getItem, onIndex, onClose, onChan
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, item?.id]);
 
+  const count = (index + 1).toLocaleString();
   return (
-    <div data-theme="dark" className="pe-open fixed inset-0 z-50 flex bg-black/95">
-      <div className="relative flex flex-1 items-center justify-center min-w-0" onClick={(e) => e.target === e.currentTarget && onClose()}>
-        {!item ? (
-          <span className="text-neutral-500">Loading…</span>
-        ) : item.kind === "video" ? (
-          <video key={item.id} src={fileUrl(item.id)} controls autoPlay className="max-h-full max-w-full" />
-        ) : (
-          <div className="relative inline-block will-change-transform" {...zoom.bind}
-            style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.z})`, transition: zoom.dragging ? "none" : "transform 120ms ease-out",
-              cursor: picking ? undefined : zoom.z > 1 ? (zoom.dragging ? "grabbing" : "grab") : "zoom-in" }}>
-            <img key={`${item.id}-${bust}`} ref={(el) => { imgRef.current = el; if (el !== imgEl) setImgEl(el); }} src={sharp ?? shownSrc}
-              className={`block max-h-[100vh] max-w-full object-contain ${animated && item.width ? "min-h-[40vh]" : ""}`} draggable={false}
-              decoding="async" />
-            {showFaces && detail?.faces.map((f) => (
-              <button key={f.id} onClick={() => !zoom.moved() && setEditing(f)}
-                className={`absolute border-2 ${f.person ? "border-sky-400" : "border-white/60"} hover:border-amber-400`}
-                style={{ left: `${f.x * 100}%`, top: `${f.y * 100}%`, width: `${f.w * 100}%`, height: `${f.h * 100}%` }}>
-                <span className="absolute left-0 top-full mt-0.5 whitespace-nowrap rounded bg-black/70 px-1 text-xs">
-                  {f.person ?? "?"}{f.assigned_by === "auto" ? " (suggested)" : ""}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-        <button className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 px-3 py-2 text-xl hover:bg-white/20 disabled:opacity-20"
-          disabled={index === 0} onClick={() => onIndex(index - 1)}>‹</button>
-        <button className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 px-3 py-2 text-xl hover:bg-white/20 disabled:opacity-20"
-          disabled={index + 1 >= total} onClick={() => onIndex(index + 1)}>›</button>
-        <div className="absolute left-3 top-3 flex gap-2 text-xs">
-          <button className="rounded bg-white/10 px-2 py-1 hover:bg-white/20" onClick={onClose}>✕ Close</button>
-          <button className="rounded bg-white/10 px-2 py-1 hover:bg-white/20" onClick={() => setShowInfo((v) => !v)}>Info (I)</button>
-          <button className="rounded bg-white/10 px-2 py-1 hover:bg-white/20" onClick={() => setShowFaces((v) => !v)}>Faces (F)</button>
-          <button className={`flex items-center gap-1 rounded px-2 py-1 ${fav ? "bg-rose-600/80 text-white" : "bg-white/10 hover:bg-white/20"}`}
-            title="Favourite (H)" onClick={toggleFav}><Icon name="heart" filled={fav} className="h-3.5 w-3.5" />{fav ? "Favourite" : "Favourite (H)"}</button>
-          {item && <button className="flex items-center gap-1 rounded bg-white/10 px-2 py-1 hover:bg-white/20"
-            title={detail?.archived ? "Bring back into the library" : "Hide from the library without deleting"} onClick={archive}>
-            <Icon name={detail?.archived ? "unarchive" : "archive"} className="h-3.5 w-3.5" />{detail?.archived ? "Unarchive" : "Archive"}</button>}
-          <button className="rounded bg-white/10 px-2 py-1 hover:bg-white/20" title="Play the photos full screen, one after another"
-            onClick={() => { zoom.reset(); setShow(true); }}>▶ Slideshow (L)</button>
+    <div data-theme="dark" className="pe-lightbox fixed inset-0 z-50 flex flex-col">
+      {/* Top action bar: back, file name and index, then actions. */}
+      <div className="pe-lightbox-bar relative z-30 flex shrink-0 items-center gap-2 overflow-x-auto px-3 py-2.5 text-sm">
+        <button className="pe-iconbtn shrink-0" onClick={onClose} title="Back (Esc)">
+          <Icon name="back" className="h-4 w-4" /><span className="hidden sm:inline">Back</span></button>
+        <div className="min-w-0 max-w-[22rem] px-1">
+          <div className="truncate text-sm font-medium text-white" title={item?.filename}>{item?.filename ?? "Loading…"}</div>
+          <div className="truncate text-[11px] text-neutral-400">{count} of {total.toLocaleString()}{item?.taken ? ` · ${fmtTaken(item.taken)}` : ""}</div>
+        </div>
+        <span className="flex-1" />
+        <div className="flex shrink-0 items-center gap-0.5">
+          <button className="pe-iconbtn" data-active={showInfo ? "true" : undefined} title="Info (I)" onClick={() => setShowInfo((v) => !v)}>
+            <Icon name="info" className="h-4 w-4" /><span className="hidden xl:inline">Info</span></button>
+          <button className="pe-iconbtn" data-active={showFaces ? "true" : undefined} title="Faces (F)" onClick={() => setShowFaces((v) => !v)}>
+            <Icon name="people" className="h-4 w-4" /><span className="hidden xl:inline">Faces</span></button>
+          <button className="pe-iconbtn" data-active={fav ? "true" : undefined} title="Favourite (H)" onClick={toggleFav}>
+            <Icon name="heart" filled={fav} className="h-4 w-4" /><span className="hidden xl:inline">Favourite</span></button>
+          {item && <button className="pe-iconbtn" title={detail?.archived ? "Bring back into the library" : "Hide from the library without deleting"} onClick={archive}>
+            <Icon name={detail?.archived ? "unarchive" : "archive"} className="h-4 w-4" /><span className="hidden xl:inline">{detail?.archived ? "Unarchive" : "Archive"}</span></button>}
           {item && item.kind !== "video" && (
-            <button className="rounded bg-sky-700 px-2 py-1 hover:bg-sky-600" onClick={() => setEdit(true)}>✎ Edit</button>
+            <button className="pe-iconbtn" title="Edit" onClick={() => setEdit(true)}>
+              <Icon name="edit" className="h-4 w-4" /><span className="hidden xl:inline">Edit</span></button>
+          )}
+          <button className="pe-iconbtn" title="Slideshow (L)" onClick={() => { zoom.reset(); setShow(true); }}>
+            <Icon name="play" className="h-4 w-4" /><span className="hidden xl:inline">Slideshow</span></button>
+          {item && item.kind !== "video" && (
+            <button className="pe-iconbtn" data-active={picking ? "true" : undefined} title="Read the colour of any point (P)" onClick={() => setPicking((v) => !v)}>
+              <Icon name="sparkles" className="h-4 w-4" /><span className="hidden xl:inline">Colour</span></button>
           )}
           {item && item.kind !== "video" && (
-            <button className={`rounded px-2 py-1 ${picking ? "bg-amber-600" : "bg-white/10 hover:bg-white/20"}`}
-              title="Read the colour of any point" onClick={() => setPicking((v) => !v)}>Colour (P)</button>
+            <button className="pe-iconbtn" title="Print…" onClick={() => setPrinting(true)}>
+              <Icon name="printer" className="h-4 w-4" /><span className="hidden xl:inline">Print</span></button>
           )}
-          {item && item.kind !== "video" && (
-            <button className="rounded bg-white/10 px-2 py-1 hover:bg-white/20" onClick={() => setPrinting(true)}>Print…</button>
-          )}
-          <button className={`rounded px-2 py-1 ${presenting ? "bg-amber-600" : "bg-white/10 hover:bg-white/20"}`}
+          <button className="pe-iconbtn" data-active={presenting ? "true" : undefined}
             title="Show the photos full screen on another display (TV, projector)" onClick={togglePresent}>
-            {presenting ? "Stop presenting (S)" : "Present (S)"}</button>
-          {notice && <span className="rounded bg-emerald-900/80 px-2 py-1 text-emerald-200">{notice}
-            <button className="ml-2" onClick={() => setNotice(null)}>✕</button></span>}
-          <span className="px-2 py-1 text-neutral-500">{(index + 1).toLocaleString()} / {total.toLocaleString()}</span>
+            <Icon name="film" className="h-4 w-4" /><span className="hidden xl:inline">{presenting ? "Stop presenting" : "Present"}</span></button>
           {item && item.kind !== "video" && (
-            <span className="flex items-center overflow-hidden rounded bg-white/10">
-              <button className="px-2 py-1 hover:bg-white/20" title="Zoom out (-)" onClick={() => zoom.step(1 / 1.5)}>−</button>
-              <button className="min-w-[3.5rem] px-1 py-1 tabular-nums hover:bg-white/20" title="Fit to screen (0)" onClick={zoom.reset}>
+            <span className="ml-1 flex shrink-0 items-center overflow-hidden rounded-full border border-white/15 bg-white/5">
+              <button className="px-2.5 py-1 text-sm hover:bg-white/10" title="Zoom out (-)" onClick={() => zoom.step(1 / 1.5)}>−</button>
+              <button className="min-w-[3.25rem] px-1 py-1 text-xs tabular-nums hover:bg-white/10" title="Fit to screen (0)" onClick={zoom.reset}>
                 {zoom.z > 1 ? `${Math.round(zoom.z * 100)}%` : "Fit"}</button>
-              <button className="px-2 py-1 hover:bg-white/20" title="Zoom in (+)" onClick={() => zoom.step(1.5)}>+</button>
+              <button className="px-2.5 py-1 hover:bg-white/10" title="Zoom in (+)" onClick={() => zoom.step(1.5)}>+</button>
             </span>
           )}
         </div>
-        {picking && item && item.kind !== "video" && (
-          <ColorPicker img={imgEl} src={animated ? frameUrl(item.id, frame) : previewUrl(item.id, bust || undefined)} onClose={() => setPicking(false)} />
-        )}
-        {!picking && animated && item && (
-          <FramesBar id={item.id} info={frames!} frame={frame} playing={playing} onFrame={setFrame} onPlaying={setPlaying} onNotice={setNotice} />
-        )}
-        {editing && (
-          <FaceEditor face={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); setReload((r) => r + 1); }} />
-        )}
       </div>
-      {showInfo && detail && <InfoPanel d={detail} edits={edits} onPlaceChanged={() => { setReload((r) => r + 1); onChanged?.(); }}
-        onFace={(f) => (f.person_id != null ? (onClose(), openPerson(f.person_id)) : setEditing(f))}><DetailsBlock d={details} /></InfoPanel>}
+
+      {/* Stage: the photo, arrows, and the info drawer. */}
+      <div className="relative flex min-h-0 flex-1">
+        <div ref={stageRef} className="relative flex min-w-0 flex-1 items-center justify-center overflow-hidden" onClick={(e) => e.target === e.currentTarget && onClose()}>
+          {!item ? (
+            <span className="text-neutral-500">Loading…</span>
+          ) : item.kind === "video" ? (
+            <video key={item.id} src={fileUrl(item.id)} controls autoPlay className="max-h-full max-w-full" />
+          ) : (
+            <div className="relative inline-block will-change-transform" {...zoom.bind}
+              style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.z})`, transition: zoom.dragging ? "none" : "transform 120ms ease-out",
+                cursor: picking ? undefined : zoom.z > 1 ? (zoom.dragging ? "grabbing" : "grab") : "zoom-in" }}>
+              <img key={`${item.id}-${bust}`} ref={(el) => { imgRef.current = el; if (el !== imgEl) setImgEl(el); }} src={sharp ?? shownSrc}
+                style={stageH ? { maxHeight: Math.max(120, stageH - 24) } : undefined}
+                className={`block max-h-full max-w-full object-contain ${animated && item.width ? "min-h-[40vh]" : ""}`} draggable={false}
+                decoding="async" />
+              {showFaces && detail?.faces.map((f) => (
+                <button key={f.id} onClick={() => !zoom.moved() && setEditing(f)}
+                  className={`absolute border-2 ${f.person ? "border-sky-400" : "border-white/60"} hover:border-amber-400`}
+                  style={{ left: `${f.x * 100}%`, top: `${f.y * 100}%`, width: `${f.w * 100}%`, height: `${f.h * 100}%` }}>
+                  <span className="absolute left-0 top-full mt-0.5 whitespace-nowrap rounded bg-black/70 px-1 text-xs">
+                    {f.person ?? "?"}{f.assigned_by === "auto" ? " (suggested)" : ""}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+          <button className="pe-navarrow absolute left-3 top-1/2 -translate-y-1/2" disabled={index === 0}
+            onClick={() => onIndex(index - 1)} title="Previous (←)"><Icon name="chevronLeft" className="h-6 w-6" /></button>
+          <button className="pe-navarrow absolute right-3 top-1/2 -translate-y-1/2" disabled={index + 1 >= total}
+            onClick={() => onIndex(index + 1)} title="Next (→)"><Icon name="chevronRight" className="h-6 w-6" /></button>
+          {picking && item && item.kind !== "video" && (
+            <ColorPicker img={imgEl} src={animated ? frameUrl(item.id, frame) : previewUrl(item.id, bust || undefined)} onClose={() => setPicking(false)} />
+          )}
+          {!picking && animated && item && (
+            <FramesBar id={item.id} info={frames!} frame={frame} playing={playing} onFrame={setFrame} onPlaying={setPlaying} onNotice={setNotice} />
+          )}
+          {editing && (
+            <FaceEditor face={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); setReload((r) => r + 1); }} />
+          )}
+        </div>
+        {detail && <InfoPanel open={showInfo} d={detail} edits={edits} onClose={() => setShowInfo(false)}
+          onPlaceChanged={() => { setReload((r) => r + 1); onChanged?.(); }}
+          onFace={(f) => (f.person_id != null ? (onClose(), openPerson(f.person_id)) : setEditing(f))}><DetailsBlock d={details} /></InfoPanel>}
+      </div>
+
+      {notice && (
+        <div className="absolute bottom-28 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full bg-neutral-900/95 px-4 py-2 text-xs text-emerald-300 shadow-xl ring-1 ring-neutral-700 backdrop-blur">
+          <span>{notice}</span><button onClick={() => setNotice(null)} title="Close"><Icon name="x" className="h-3.5 w-3.5" /></button>
+        </div>
+      )}
+
+      {/* Bottom filmstrip. */}
+      {!show && <Filmstrip index={index} total={total} getItem={getItem} onIndex={onIndex} />}
+
       {show && <Slideshow index={index} total={total} getItem={getItem} onIndex={onIndex} onStop={() => (slideshow ? onClose() : setShow(false))} />}
       {printing && item && <PrintDialog mediaIds={[item.id]} onClose={() => setPrinting(false)} />}
       {edit && item && <EditDialog mediaIds={[item.id]} onClose={() => setEdit(false)}
         onSaved={(msg) => { setNotice(msg); setReload((r) => r + 1); setBust(Date.now()); onChanged?.(); }} />}
+    </div>
+  );
+}
+
+// A row of nearby thumbnails; the current photo is highlighted and scrolled into view.
+function Filmstrip({ index, total, getItem, onIndex }: {
+  index: number; total: number; getItem: (i: number) => Media | undefined; onIndex: (i: number) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current?.querySelector<HTMLElement>('[data-current="true"]');
+    el?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [index]);
+  const from = Math.max(0, index - 14);
+  const to = Math.min(total - 1, index + 14);
+  return (
+    <div className="pe-filmstrip relative z-10 flex shrink-0 items-center gap-2 px-3 pb-3 pt-2">
+      <div ref={ref} className="flex min-w-0 flex-1 items-center justify-center gap-2 overflow-x-auto py-1">
+        {Array.from({ length: to - from + 1 }, (_, k) => {
+          const i = from + k;
+          const m = getItem(i);
+          return (
+            <button key={i} onClick={() => onIndex(i)} title={m?.filename ?? `Photo ${i + 1}`}
+              data-current={i === index ? "true" : undefined}
+              className={`pe-film-thumb shrink-0 ${i === index ? "h-16 w-24" : "h-12 w-[4.5rem]"}`}>
+              {m?.has_thumb ? (
+                <img src={thumbUrl(m.id, m.size)} alt="" loading="lazy" decoding="async" draggable={false}
+                  className="h-full w-full object-cover" />
+              ) : (
+                <span className="grid h-full w-full place-items-center bg-neutral-900 text-[10px] text-neutral-500">
+                  {m ? m.kind === "video" ? "▶" : "…" : ""}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -302,7 +376,10 @@ function useZoom(resetKey: unknown) {
   };
 }
 
-function InfoPanel({ d, edits, children, onFace, onPlaceChanged }: { d: MediaDetail; edits: EditInfo | null; children?: React.ReactNode; onFace: (f: Face) => void; onPlaceChanged?: () => void }) {
+function InfoPanel({ open, onClose, d, edits, children, onFace, onPlaceChanged }: {
+  open: boolean; onClose: () => void; d: MediaDetail; edits: EditInfo | null; children?: React.ReactNode;
+  onFace: (f: Face) => void; onPlaceChanged?: () => void;
+}) {
   const [place, setPlace] = useState<{ name: string; state: string; country: string; km: number; manual?: boolean } | null>(null);
   const [note, setNote] = useState(d.note ?? "");
   const [saved, setSaved] = useState(false);
@@ -318,47 +395,55 @@ function InfoPanel({ d, edits, children, onFace, onPlaceChanged }: { d: MediaDet
   const row = (k: string, v: string | number | null | undefined) =>
     v ? <div><div className="text-[11px] uppercase text-neutral-500">{k}</div><div className="break-words">{v}</div></div> : null;
   return (
-    <aside className="w-72 shrink-0 space-y-3 overflow-y-auto border-l border-neutral-800 bg-neutral-950 p-4 text-sm">
-      {row("Taken", `${fmtTaken(d.taken)}${d.date_source && d.date_source !== "exif" ? `  (from ${d.date_source})` : ""}`)}
-      {row("File", d.filename)}
-      {row("Folder", d.path.slice(0, d.path.length - d.filename.length - 1))}
-      {row("Size", `${d.width ?? "?"} × ${d.height ?? "?"} · ${fmtBytes(d.size)}`)}
-      {row("Camera", [d.camera_make, d.camera_model].filter(Boolean).join(" "))}
-      {row("Lens", d.lens)}
-      {place && row("Place", [place.name, place.state, place.country].filter(Boolean).join(", ")
-        + (place.manual ? "  (set by you)" : place.km > 25 ? ` (${Math.round(place.km)} km away)` : ""))}
-      {row("Location", d.gps_lat != null && d.gps_lon != null ? `${d.gps_lat.toFixed(5)}, ${d.gps_lon.toFixed(5)}` : null)}
-      <div>
-        <button onClick={() => setPickPlace(true)} className="text-sky-400 hover:underline">
-          {place ? "Change place…" : "Add place…"}</button>
-        {pickPlace && <PlacePicker mediaIds={[d.id]} title="Place for this photo"
-          onClose={() => setPickPlace(false)}
-          onDone={() => { setPickPlace(false); onPlaceChanged?.(); }} />}
-      </div>
-      {d.faces.length > 0 && (
-        <div>
-          <div className="text-[11px] uppercase text-neutral-500">People</div>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {d.faces.map((f) => (
-              <button key={f.id} onClick={() => onFace(f)} title={f.person ? `Open ${f.person}` : "Who is this?"}
-                className="flex w-14 flex-col items-center gap-0.5 text-[11px] text-neutral-300 hover:text-white">
-                <img src={chipUrl(f.id)} alt="" className="h-11 w-11 rounded-full object-cover ring-1 ring-neutral-700" />
-                <span className="w-full truncate text-center">{f.person ?? "?"}</span>
-              </button>
-            ))}
-          </div>
+    <aside className="pe-drawer relative z-20 text-sm" data-open={open ? "true" : undefined} aria-hidden={!open}>
+      <div className="pe-drawer-scroll flex h-full flex-col">
+        <div className="flex shrink-0 items-center gap-2 border-b border-neutral-800 px-4 py-3">
+          <span className="flex-1 font-semibold text-neutral-100">Info</span>
+          <button className="pe-iconbtn" onClick={onClose} title="Close info (I)"><Icon name="x" className="h-4 w-4" /></button>
         </div>
-      )}
-      <div>
-        <div className="flex text-[11px] uppercase text-neutral-500"><span className="flex-1">Description</span>{saved && <span className="normal-case text-emerald-400">saved</span>}</div>
-        <textarea value={note} onChange={(e) => { setNote(e.target.value); setSaved(false); }} onBlur={saveNote} rows={3}
-          placeholder="Add a note… (searchable)" className="mt-1 w-full resize-y rounded bg-neutral-900 px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-sky-500" />
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+          {row("Taken", `${fmtTaken(d.taken)}${d.date_source && d.date_source !== "exif" ? `  (from ${d.date_source})` : ""}`)}
+          {row("File", d.filename)}
+          {row("Folder", d.path.slice(0, d.path.length - d.filename.length - 1))}
+          {row("Size", `${d.width ?? "?"} × ${d.height ?? "?"} · ${fmtBytes(d.size)}`)}
+          {row("Camera", [d.camera_make, d.camera_model].filter(Boolean).join(" "))}
+          {row("Lens", d.lens)}
+          {place && row("Place", [place.name, place.state, place.country].filter(Boolean).join(", ")
+            + (place.manual ? "  (set by you)" : place.km > 25 ? ` (${Math.round(place.km)} km away)` : ""))}
+          {row("Location", d.gps_lat != null && d.gps_lon != null ? `${d.gps_lat.toFixed(5)}, ${d.gps_lon.toFixed(5)}` : null)}
+          <div>
+            <button onClick={() => setPickPlace(true)} className="text-sky-400 hover:underline">
+              {place ? "Change place…" : "Add place…"}</button>
+            {pickPlace && <PlacePicker mediaIds={[d.id]} title="Place for this photo"
+              onClose={() => setPickPlace(false)}
+              onDone={() => { setPickPlace(false); onPlaceChanged?.(); }} />}
+          </div>
+          {d.faces.length > 0 && (
+            <div>
+              <div className="text-[11px] uppercase text-neutral-500">People</div>
+              <div className="mt-1 flex flex-wrap gap-2">
+                {d.faces.map((f) => (
+                  <button key={f.id} onClick={() => onFace(f)} title={f.person ? `Open ${f.person}` : "Who is this?"}
+                    className="flex w-14 flex-col items-center gap-0.5 text-[11px] text-neutral-300 hover:text-white">
+                    <img src={chipUrl(f.id)} alt="" className="h-11 w-11 rounded-full object-cover ring-1 ring-neutral-700" />
+                    <span className="w-full truncate text-center">{f.person ?? "?"}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div>
+            <div className="flex text-[11px] uppercase text-neutral-500"><span className="flex-1">Description</span>{saved && <span className="normal-case text-emerald-400">saved</span>}</div>
+            <textarea value={note} onChange={(e) => { setNote(e.target.value); setSaved(false); }} onBlur={saveNote} rows={3}
+              placeholder="Add a note… (searchable)" className="mt-1 w-full resize-y rounded-lg border border-neutral-800 bg-neutral-950 px-2 py-1 text-sm outline-none focus:border-sky-500" />
+          </div>
+          {edits?.edit_of && row("Edited copy of", edits.edit_of.filename)}
+          {edits && edits.edited_copies.length > 0 && row("Edited copies", edits.edited_copies.map((c) => c.filename).join(", "))}
+          {edits?.can_restore && row("Edited", "Saved over the original. Edit > Restore original brings it back.")}
+          {d.same_content.length > 0 && row("Identical copies", `${d.same_content.length} other file${d.same_content.length > 1 ? "s" : ""}`)}
+          {children}
+        </div>
       </div>
-      {edits?.edit_of && row("Edited copy of", edits.edit_of.filename)}
-      {edits && edits.edited_copies.length > 0 && row("Edited copies", edits.edited_copies.map((c) => c.filename).join(", "))}
-      {edits?.can_restore && row("Edited", "Saved over the original. Edit > Restore original brings it back.")}
-      {d.same_content.length > 0 && row("Identical copies", `${d.same_content.length} other file${d.same_content.length > 1 ? "s" : ""}`)}
-      {children}
     </aside>
   );
 }

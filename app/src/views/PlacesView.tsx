@@ -6,6 +6,7 @@ import { api, Place, thumbUrl } from "../api";
 import PhotoGrid from "../components/PhotoGrid";
 import Icon from "../lib/icons";
 import Empty from "../components/Empty";
+import TopBar from "../lib/topbar";
 
 type World = { countries: { n: string; r: number[][] }[]; states: number[][]; places: [string, number, number, number, string, string][] };
 type View = { lon: number; lat: number; z: number };   // z: pixels per degree
@@ -43,8 +44,13 @@ export default function PlacesView({ refreshKey }: { refreshKey: number }) {
     </>
   );
   if (!points.length && !placeList.length) {
-    return <Empty icon="pin" title="No photos with a location yet"
-      hint="Phones usually save where a photo was taken. Such photos appear here on a map after a scan." />;
+    return (
+      <div className="h-full">
+        <TopBar><span className="font-semibold tracking-tight">Places</span></TopBar>
+        <Empty icon="pin" title="No photos with a location yet"
+          hint="Phones usually save where a photo was taken. Such photos appear here on a map after a scan." />
+      </div>
+    );
   }
   return (
     <div className="relative flex h-full min-h-0">
@@ -56,10 +62,10 @@ export default function PlacesView({ refreshKey }: { refreshKey: number }) {
         </div>
       </div>
       {mapOpen ? (
-        <div className="relative w-[42%] min-w-[20rem] shrink-0 border-l border-neutral-800">
+        <div className="relative w-[42%] min-w-[20rem] shrink-0 border-l border-neutral-800 bg-neutral-950">
           {world ? <WorldMap world={world} points={points} places={placeList} onPick={setPick} />
             : <div className="grid h-full place-items-center text-sm text-neutral-500">Loading the map…</div>}
-          <button className="absolute left-3 top-3 rounded-xl border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-neutral-300 shadow hover:bg-neutral-800"
+          <button className="pe-pill absolute left-3 top-3 px-3 py-1.5 text-neutral-300 shadow hover:bg-neutral-800"
             title="Hide the map" onClick={() => setMap(false)}>«</button>
         </div>
       ) : (
@@ -209,12 +215,12 @@ function WorldMap({ world, points, places, onPick, full = false, onClose }: {
           const pad = 0.0005;
           onPick({ title: `${b.n.toLocaleString()} photos here`, bbox: `${b.lat[0] - pad},${b.lon[0] - pad},${b.lat[1] + pad},${b.lon[1] + pad}` });
         }} />
-      <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900 shadow">
+      <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/95 shadow-lg backdrop-blur">
         <button className="p-2 hover:bg-neutral-800" title="Zoom in" onClick={() => zoomAt(1.6, size.w / 2, size.h / 2)}><Icon name="plus" /></button>
         <button className="border-t border-neutral-700 p-2 hover:bg-neutral-800" title="Zoom out" onClick={() => zoomAt(1 / 1.6, size.w / 2, size.h / 2)}><Icon name="minus" /></button>
       </div>
       {full && onClose && (
-        <button className="absolute left-3 top-3 flex items-center gap-1.5 rounded-xl border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-neutral-300 shadow hover:bg-neutral-800"
+        <button className="pe-pill absolute left-3 top-3 flex items-center gap-1.5 px-3 py-1.5 text-neutral-300 shadow hover:bg-neutral-800"
           title="Back to the photos" onClick={onClose}><Icon name="x" className="h-4 w-4" />Back to photos</button>
       )}
       <div className="absolute bottom-1.5 left-2 text-[10px] text-neutral-500">

@@ -34,10 +34,10 @@ type Row =
   | { kind: "jrow"; s: number; start: number; widths: number[]; h: number }
   | { kind: "ph"; s: number };
 
-const HEADER = 44;
-const PAD = 8;
+const HEADER = 56;
+const PAD = 10;
 const DAY = 34;      // gallery: day heading
-const GAP = 4;       // gallery: space between photos
+const GAP = 5;       // gallery: space between photos
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dayLabel = (iso: string | null) => {
@@ -512,7 +512,7 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
           onCollage={() => setCreate(sel ? { mediaIds: [...selected], count: selected.size, kind: "collage" } : { filters, count: total, kind: "collage" })}
           onOrganize={noOrganize ? undefined : () => setOrganize(sel ? { mediaIds: [...selected], count: selected.size } : { filters, count: total })} />
         {tail}
-        <div className="pe-toolbar flex items-center overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900">
+        <div className="pe-toolbar hidden items-center overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900 min-[1340px]:flex">
           <TB icon="minus" label="" title="Smaller tiles (Ctrl+scroll)" onClick={() => setTile((t) => t - 30)} />
           <TB icon="plus" label="" title="Bigger tiles (Ctrl+scroll)" onClick={() => setTile((t) => t + 30)} />
         </div>
@@ -581,10 +581,10 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
                 return (
                   <div key={v.key} style={style} className="group flex items-end gap-3 px-3 pb-1.5">
                     <button title={monthPicked(row.s) ? "Unselect this month" : "Select this month"} onClick={() => pickMonth(row.s)}
-                      className={`mb-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 text-[11px] transition-opacity ${monthPicked(row.s)
+                      className={`mb-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 text-[11px] transition ${monthPicked(row.s)
                         ? "border-sky-500 bg-sky-500 text-white" : `border-neutral-600 hover:border-neutral-400 ${selecting ? "" : "opacity-0 group-hover:opacity-100"}`}`}>
                       {monthPicked(row.s) ? "✓" : ""}</button>
-                    <span data-c={[...b.month].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 8} className={`pe-month ${gallery ? "text-lg font-medium text-neutral-100" : "font-medium text-neutral-200"}`}>{monthLabel(b.month)}</span>
+                    <span data-c={[...b.month].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 8} className={`pe-month ${gallery ? "text-xl text-neutral-50" : "font-medium text-neutral-200"}`}>{monthLabel(b.month)}</span>
                     {note && <span className="text-xs text-sky-400">{note}</span>}
                     <span className="text-xs text-neutral-500">{b.count.toLocaleString()}</span>
                   </div>
@@ -593,10 +593,10 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
               if (row.kind === "day") {
                 const all = row.ids.length > 0 && row.ids.every((id) => selected.has(id));
                 return (
-                  <div key={v.key} style={style} className="flex items-end gap-2 pb-1.5" >
+                  <div key={v.key} style={style} className="group flex items-end gap-2 pb-1.5">
                     <button style={{ marginLeft: PAD }} title={all ? "Unselect this day" : "Select this day"}
-                      className={`grid h-5 w-5 place-items-center rounded-full border-2 text-[11px] ${all
-                        ? "border-sky-500 bg-sky-500" : "border-neutral-600 hover:border-neutral-400"}`}
+                      className={`grid h-5 w-5 place-items-center rounded-full border-2 text-[11px] transition ${all
+                        ? "border-sky-500 bg-sky-500 text-white" : `border-neutral-600 hover:border-neutral-400 ${selecting ? "" : "opacity-0 group-hover:opacity-100"}`}`}
                       onClick={() => {
                         setSelected((sel) => {
                           const n = new Set(sel);
@@ -610,7 +610,7 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
               }
               if (row.kind === "ph") {
                 return <div key={v.key} style={{ ...style, paddingLeft: PAD, paddingRight: PAD, paddingBottom: GAP }}>
-                  <div className="h-full w-full bg-neutral-900" /></div>;
+                  <div className="h-full w-full rounded-[10px] bg-neutral-900" /></div>;
               }
               const items = cache.current.get(b.month);
               if (row.kind === "jrow") {
@@ -627,7 +627,7 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
                           onDragOver={() => { if (dragTick.current !== null && selected.has(m.id) !== dragTick.current) toggleSel(m.id); }}
                             onOpen={(shift, el) => { if (dragged.current) return; if (selecting) tickSel(m.id, g, shift); else openAt(g, m, el); }}
                           onMenu={(x, y) => setCtx({ x, y, m, g })} onFav={() => favOne(m)} onPress={(e) => pressTile(e, m)} />
-                            : <div className="h-full w-full bg-neutral-900" />}
+                            : <div className="h-full w-full rounded-[10px] bg-neutral-900" />}
                         </div>
                       );
                     })}
@@ -641,14 +641,14 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
                     const m = items?.[row.start + k];
                     const g = sectionStart[row.s] + row.start + k;
                     return (
-                      <div key={k} style={{ width: cell, height: cell }} className="p-px">
+                      <div key={k} style={{ width: cell, height: cell }} className="p-0.5">
                         {m ? <Tile m={m} selected={selected.has(m.id)} selecting={selecting} onTick={(shift) => tickSel(m.id, g, shift)}
                           preview={!!range && g >= range[0] && g <= range[1]} onHover={() => { if (selecting && hoverG !== g) setHoverG(g); }}
                           onDragStart={() => { dragTick.current = !selected.has(m.id); }}
                           onDragOver={() => { if (dragTick.current !== null && selected.has(m.id) !== dragTick.current) toggleSel(m.id); }}
                           onOpen={(shift, el) => { if (dragged.current) return; if (selecting) tickSel(m.id, g, shift); else openAt(g, m, el); }}
                           onMenu={(x, y) => setCtx({ x, y, m, g })} onFav={() => favOne(m)} onPress={(e) => pressTile(e, m)} />
-                          : <div className="h-full w-full bg-neutral-900" />}
+                          : <div className="h-full w-full rounded-[10px] bg-neutral-900" />}
                       </div>
                     );
                   })}
@@ -665,7 +665,7 @@ export default function PhotoGrid({ filters, sectionNote, emptyText = "No photos
           </div>
         )}
         {years.length > 0 && (
-          <div className="absolute right-0 top-0 bottom-0 w-10 select-none cursor-pointer border-l border-neutral-900"
+          <div className="pe-scrub absolute right-0 top-0 bottom-0 w-10 select-none cursor-pointer border-l border-neutral-900"
             onMouseDown={(e) => { scrubTo(e.clientY, e.currentTarget); setScrubbing(true); }}
             onMouseUp={() => setScrubbing(false)} onMouseLeave={() => { setScrubbing(false); setScrubHover(null); }}
             onMouseMove={(e) => { setScrubHover(monthAt(e.clientY, e.currentTarget)); if (e.buttons === 1) scrubTo(e.clientY, e.currentTarget); }}>
@@ -895,7 +895,7 @@ function ContextMenu({ x, y, items, onClose }: {
     return () => { window.removeEventListener("mousedown", down); window.removeEventListener("keydown", key, true); window.removeEventListener("wheel", onClose); };
   });
   return (
-    <div ref={box} role="menu" className="pe-menu pe-fadein fixed z-[64] w-60 rounded-xl border border-neutral-700 bg-neutral-900 p-1.5 text-sm text-neutral-200 shadow-xl"
+    <div ref={box} role="menu" className="pe-menu pe-fadein fixed z-[64] w-60 p-1.5 text-sm text-neutral-200"
       style={pos} onContextMenu={(e) => e.preventDefault()}>
       {items.map((it, i) => (
         <button key={it.label} role="menuitem" onMouseEnter={() => setHi(i)} onClick={() => { onClose(); it.fn(); }}

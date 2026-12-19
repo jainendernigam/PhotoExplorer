@@ -51,11 +51,11 @@ export default function MemoriesView() {
   return (
     <div className="h-full overflow-y-auto p-5 space-y-4">
       <header>
-        <TopBar><span className="font-semibold">Memories</span></TopBar>
+        <TopBar><span className="font-semibold tracking-tight">Memories</span></TopBar>
         <p className="text-sm text-neutral-400">Make a slideshow or collage: choose people and/or dates below, then <b>Create…</b>.
           To hand-pick photos, select them in any photo grid and use <b>Create…</b> there.</p>
       </header>
-      <section className="space-y-3 rounded-lg bg-neutral-900 p-4 text-sm">
+      <section className="pe-panel space-y-3 p-4 text-sm">
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-neutral-400">People</span>
           {people.length === 0 && <span className="text-neutral-500">None named yet (name faces on the People page).</span>}
@@ -102,9 +102,9 @@ export default function MemoriesView() {
           const ready = j.status === "done" && j.exists;
           const name = j.title || (j.kind === "slideshow" ? "Slideshow" : "Collage");
           return (
-            <div key={j.id} className="group min-w-0">
+            <div key={j.id} className="pe-card group min-w-0">
               <button disabled={!ready} onClick={() => setPreview(j)} title={ready ? `${j.kind === "slideshow" ? "Play" : "Open"} ${name}` : undefined}
-                className="pe-tile relative grid aspect-video w-full place-items-center overflow-hidden rounded-lg bg-neutral-900 text-3xl ring-sky-500 enabled:hover:ring-2">
+                className="pe-tile relative grid aspect-video w-full place-items-center overflow-hidden rounded-none bg-neutral-900 text-3xl">
                 {ready ? <ThumbImg id={j.id} kind={j.kind} /> : <span className="opacity-60">{j.kind === "slideshow" ? "🎞" : "🖼"}</span>}
                 {ready && j.kind === "slideshow" && (
                   <span className="absolute grid h-11 w-11 place-items-center rounded-full bg-black/55 text-lg text-white">▶</span>
@@ -115,11 +115,11 @@ export default function MemoriesView() {
                   </span>
                 )}
               </button>
-              <div className="mt-1 flex items-center gap-2 text-sm">
+              <div className="mt-2 flex items-center gap-2 px-3 text-sm">
                 <span className="min-w-0 flex-1 truncate" title={name}>{name}</span>
                 {running && <button className="text-xs text-neutral-400 hover:text-white" onClick={() => act(() => post(`/api/exports/${j.id}/cancel`))}>Cancel</button>}
               </div>
-              <div className={`truncate text-xs ${j.status === "error" ? "text-red-400" : "text-neutral-500"}`} title={j.message ?? ""}>
+              <div className={`truncate px-3 pb-3 text-xs ${j.status === "error" ? "text-red-400" : "text-neutral-500"}`} title={j.message ?? ""}>
                 {j.status === "queued" ? "Waiting…" : running ? `${Math.round(j.progress * 100)}%`
                   : j.status === "done" ? (j.exists ? new Date(j.created_at * 1000).toLocaleDateString() : "File was moved or deleted")
                   : j.status === "cancelled" ? "Cancelled" : j.message}

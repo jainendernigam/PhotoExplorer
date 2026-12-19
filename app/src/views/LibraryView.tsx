@@ -71,7 +71,7 @@ export default function LibraryView({ refreshKey, preset }: { refreshKey: number
         onPerson={(p) => { setQ(""); setQuery(""); setPersons((c) => (c.includes(p.id) ? c : [...c, p.id])); }}
         onExtra={(x) => { setQ(""); setQuery(""); setExtra(x); }} />
       <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}
-        className="rounded-xl border border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-sm">
+        className="pe-pill px-3 py-1.5 text-sm text-neutral-200 outline-none focus:border-sky-500">
         <option value="">Photos and videos</option>
         <option value="image">Photos</option>
         <option value="raw">RAW</option>
@@ -134,8 +134,8 @@ function dateLabel(d: Dates): string {
 function Pill({ on, onClick, children, title }: { on?: boolean; onClick: () => void; children: React.ReactNode; title?: string }) {
   return (
     <button title={title} onClick={onClick}
-      className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-[13px] ${on
-        ? "border-sky-500 bg-sky-950 text-sky-300" : "border-neutral-700 text-neutral-400 hover:border-neutral-500 hover:text-neutral-200"}`}>{children}</button>
+      className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-[13px] transition ${on
+        ? "border-sky-500/70 bg-sky-500/15 text-sky-300" : "border-neutral-800 text-neutral-400 hover:border-neutral-600 hover:text-neutral-200"}`}>{children}</button>
   );
 }
 function Seg({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -207,7 +207,7 @@ function CustomDates({ dates, onChange }: { dates: Dates; onChange: (d: Dates) =
       <Pill on={dates.key === "custom"} onClick={() => setOpen((v) => !v)}>
         <Icon name="clock" className="h-3.5 w-3.5" />{dates.key === "custom" ? dateLabel(dates) : "Choose dates…"}</Pill>
       {open && (
-        <div className="absolute left-0 top-full z-40 mt-2 space-y-2 rounded-xl border border-neutral-700 bg-neutral-900 p-3 text-sm shadow-xl">
+        <div className="pe-popover absolute left-0 top-full z-40 mt-2 space-y-2 p-3 text-sm">
           <label className="flex items-center justify-between gap-3">From <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="rounded bg-neutral-800 px-1 py-0.5" /></label>
           <label className="flex items-center justify-between gap-3">To <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="rounded bg-neutral-800 px-1 py-0.5" /></label>
           <div className="flex justify-end gap-2">
@@ -298,8 +298,8 @@ function SearchBox({ q, setQ, people, onPerson, onExtra, onDates }: {
     } else if (e.key === "Enter") { if (open && hi >= 0 && items[hi]) pick(items[hi]); else setOpen(false); }
   };
   return (
-    <div ref={box} className="relative min-w-[14rem] max-w-xl flex-1">
-      <label className="pe-search flex items-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-3 py-1.5 focus-within:ring-1 focus-within:ring-sky-500">
+    <div ref={box} className="relative mx-auto min-w-[13rem] max-w-lg flex-1">
+      <label className="pe-search flex items-center gap-2 px-4 py-2">
         <Icon name="search" className="h-4 w-4 text-neutral-500" />
         <input value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
           onKeyDown={onKey}
@@ -307,7 +307,7 @@ function SearchBox({ q, setQ, people, onPerson, onExtra, onDates }: {
         {q && <button className="text-neutral-500 hover:text-neutral-200" title="Clear" onClick={() => setQ("")}><Icon name="x" className="h-3.5 w-3.5" /></button>}
       </label>
       {open && any && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1.5 rounded-xl border border-neutral-700 bg-neutral-900 p-1.5 text-sm shadow-xl">
+        <div className="pe-popover absolute left-0 right-0 top-full z-50 mt-1.5 p-1.5 text-sm">
           {items.map((it, i) => (
             <div key={it.key}>
               {(i === 0 || items[i - 1].group !== it.group) && <div className="px-3 pb-1 pt-2 text-[11px] uppercase tracking-wide text-neutral-500">{it.group}</div>}

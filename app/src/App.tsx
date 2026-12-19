@@ -105,7 +105,6 @@ export default function App() {
   const look = useAppearance();
   const [loose, setLoose] = useState<string | null>(null);   // a picture opened from Explorer
   const [openWith, setOpenWith] = useState<OpenWith | null>(null);
-  const gallery = look.layout === "gallery";
   const closed = look.sideClosed;
   const [preset, setPreset] = useState<LibraryPreset | undefined>(undefined);   // filters handed to Library
   const [personId, setPersonId] = useState<number | undefined>(undefined);
@@ -176,61 +175,60 @@ export default function App() {
 
   if (needsSetup) return <SetupView onReady={() => { setNeedsSetup(false); setReady(true); refresh(); }} />;
 
+  const navItems = NAV.filter((n) => n.id !== "updates");
+  const theme = look.theme === "light" ? "dark" : "light";
   return (
     <div className="flex h-full">
-      {closed ? (
-        <aside className={`pe-side flex w-16 shrink-0 flex-col items-center gap-2 overflow-y-auto py-3 ${gallery ? "" : "border-r border-neutral-800"}`}>
-          <img src={logo} alt="" data-pe-logo className="h-8 w-8" draggable={false} />
-          <button className="rounded-md px-2 py-0.5 text-lg text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
-            title="Show the side pane" onClick={() => setAppearance({ sideClosed: false })}>»</button>
-          <nav className="flex flex-col items-center gap-1">
-            {NAV.map((n) => (
-              <button key={n.id} onClick={() => setView(n.id)} title={n.label}
-                className={`rounded-full p-2.5 ${view === n.id ? "bg-sky-950 text-sky-300" : "text-neutral-400 hover:bg-neutral-900"}`}>
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8}
-                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[n.id]} /></svg>
-              </button>
-            ))}
-          </nav>
-          {busy && <span className="mt-2 h-2 w-2 animate-pulse rounded-full bg-sky-400" title="Scanning…" />}
-        </aside>
-      ) : (
-      <aside className={`pe-side flex w-72 shrink-0 flex-col gap-5 overflow-y-auto p-4 ${gallery ? "" : "border-r border-neutral-800"}`}>
-        <h1 className={`flex items-center gap-2.5 ${gallery ? "px-2 text-xl font-semibold" : "text-lg font-semibold"}`}>
-          <img src={logo} alt="" data-pe-logo className={gallery ? "h-8 w-8" : "h-7 w-7"} draggable={false} />
-          <span className="flex-1">Photo Explorer</span>
-          <button className="rounded-md px-2 py-0.5 text-lg font-normal text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
-            title="Hide the side pane" onClick={() => setAppearance({ sideClosed: true })}>«</button></h1>
-        <nav className={gallery ? "space-y-1" : "space-y-0.5"}>
-          {NAV.map((n) => gallery ? (
-            <button key={n.id} onClick={() => setView(n.id)}
-              className={`flex w-full items-center gap-4 rounded-full px-4 py-2 text-left text-sm ${view === n.id
-                ? "bg-sky-950 font-semibold text-sky-300" : "text-neutral-300 hover:bg-neutral-900"}`}>
+      <aside className={`pe-side flex h-full shrink-0 flex-col gap-4 overflow-hidden py-3 ${closed ? "w-20 items-center px-2" : "w-72 px-4"}`}>
+        <div className={`flex shrink-0 items-center gap-2.5 ${closed ? "justify-center" : "px-1"}`}>
+          <img src={logo} alt="" data-pe-logo className="h-8 w-8 shrink-0 rounded-lg" draggable={false} />
+          {!closed && <span className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight">Photo Explorer</span>}
+          <button className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-lg font-normal text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-100"
+            title={closed ? "Show the side pane" : "Hide the side pane"} onClick={() => setAppearance({ sideClosed: !closed })}>{closed ? "»" : "«"}</button>
+        </div>
+        <nav className={`flex shrink-0 flex-col gap-1 ${closed ? "items-center" : ""}`}>
+          {navItems.map((n) => (
+            <button key={n.id} onClick={() => setView(n.id)} title={n.label} aria-current={view === n.id ? "page" : undefined}
+              data-active={view === n.id ? "true" : undefined}
+              className={closed ? "pe-rail-btn relative" : "pe-nav-item"}>
               <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8}
                 strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[n.id]} /></svg>
-              {n.label}{n.id === "people" && suggest > 0 && <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold text-black" title="Faces waiting for your answer: Is this …?">{suggest > 99 ? "99+" : suggest}</span>}
-            </button>
-          ) : (
-            <button key={n.id} onClick={() => setView(n.id)}
-              className={`flex w-full rounded px-3 py-1.5 text-left text-sm ${view === n.id ? "bg-neutral-800 text-white" : "text-neutral-400 hover:bg-neutral-900"}`}>
-              {n.label}{n.id === "people" && suggest > 0 && <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold text-black" title="Faces waiting for your answer: Is this …?">{suggest > 99 ? "99+" : suggest}</span>}
+              {!closed && <>{n.label}{n.id === "people" && suggest > 0 && <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold text-black" title="Faces waiting for your answer: Is this …?">{suggest > 99 ? "99+" : suggest}</span>}</>}
+              {closed && n.id === "people" && suggest > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-neutral-900" />}
             </button>
           ))}
         </nav>
-        <ScanPanel sources={sources} scan={scan} stats={stats} ready={ready} act={act}
-          hidden={hiddenNow} onHiddenChange={changeHidden} />
-        {error && <div className="break-words text-xs text-red-400">{error}</div>}
+        {!closed && (
+          <div className="pe-side-scroll min-h-0 flex-1 overflow-y-auto pr-1">
+            <ScanPanel sources={sources} scan={scan} stats={stats} ready={ready} act={act}
+              hidden={hiddenNow} onHiddenChange={changeHidden} />
+          </div>
+        )}
+        {closed && busy && <span className="h-2 w-2 animate-pulse rounded-full bg-sky-400" title="Scanning…" />}
+        <div className={`mt-auto shrink-0 border-t border-neutral-800 pt-2 ${closed ? "flex flex-col items-center gap-1" : ""}`}>
+          <button onClick={() => setView("updates")} title="Update software"
+            data-active={view === "updates" ? "true" : undefined}
+            className={closed ? "pe-rail-btn" : "pe-nav-item"}>
+            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8}
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS.updates} /></svg>
+            {!closed && <span>Update software</span>}
+          </button>
+          {error && <div className={`break-words text-xs text-red-400 ${closed ? "sr-only" : "pt-1"}`}>{error}</div>}
+        </div>
       </aside>
-      )}
       <div className="flex min-w-0 flex-1 flex-col">
-      {/* One top bar for every section: its search, filters and actions, then Look (always last). */}
-      <div className="pe-topbar flex min-h-[3.25rem] shrink-0 flex-wrap items-center gap-2 border-b border-neutral-900 px-3 py-2 text-sm">
+      {/* One top bar for every section: its search, filters and actions, then theme + Look (always last). */}
+      <div className="pe-topbar flex min-h-[3.5rem] shrink-0 flex-wrap items-center gap-2 px-3 py-2 text-sm">
         {nav.i > 0 && (
-          <button className="rounded-full p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
-            title="Back (Alt+←, or the mouse back button)" onClick={() => step(-1)}><Icon name="back" className="h-4 w-4" /></button>
+          <button className="pe-iconbtn shrink-0" title="Back (Alt+←, or the mouse back button)" onClick={() => step(-1)}>
+            <Icon name="back" className="h-4 w-4" /></button>
         )}
         <div ref={setTopBarSlot} className="flex min-w-0 flex-1 flex-wrap items-center gap-2" />
         {closed && error && <span className="truncate text-xs text-red-400">{error}</span>}
+        <button className="pe-iconbtn shrink-0" title={`Switch to ${theme} mode`}
+          onClick={() => setAppearance({ theme })}>
+          <Icon name={look.theme === "light" ? "moon" : "sun"} className="h-4 w-4" />
+        </button>
         <LookMenu openWith={openWith} onOpenWith={(enable) => post<OpenWith>("/api/system/open-with", { enable })
           .then(setOpenWith).catch((er) => setError(String(er)))} />
       </div>

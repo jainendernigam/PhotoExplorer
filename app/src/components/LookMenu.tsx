@@ -28,26 +28,28 @@ export default function LookMenu({ openWith, onOpenWith }: {
 
   return (
     <div ref={box} className="relative z-40">
-      <button onClick={() => setOpen((o) => !o)} title="Theme"
-        className="flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900/90 px-3 py-1 text-sm text-neutral-200 shadow hover:bg-neutral-800">
+      <button onClick={() => setOpen((o) => !o)} title="Theme and look"
+        className="pe-pill flex items-center gap-2 px-3 py-1.5 text-sm text-neutral-200 shadow-sm hover:bg-neutral-800">
         {dots(look.theme)} Look
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-72 space-y-3 rounded-xl border border-neutral-700 bg-neutral-900 p-3 text-sm text-neutral-200 shadow-xl">
+        <div className="pe-popover absolute right-0 z-50 mt-2 w-72 space-y-3 p-3.5 text-sm text-neutral-200">
           <div>
-            <div className="mb-1 text-xs uppercase tracking-wide text-neutral-500">Theme</div>
-            {THEMES.map(([v, l]) => (
-              <button key={v} onClick={() => setAppearance({ theme: v })}
-                className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left ${look.theme === v ? "bg-neutral-800 font-medium" : "hover:bg-neutral-800"}`}>
-                {dots(v)} <span className="flex-1">{l}</span>{look.theme === v && "✓"}
-              </button>
-            ))}
+            <div className="pe-kicker mb-1.5">Theme</div>
+            <div className="space-y-0.5">
+              {THEMES.map(([v, l]) => (
+                <button key={v} onClick={() => setAppearance({ theme: v })}
+                  className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors ${look.theme === v ? "bg-sky-500/15 font-medium text-sky-300" : "hover:bg-neutral-800"}`}>
+                  {dots(v)} <span className="flex-1">{l}</span>{look.theme === v && "✓"}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="space-y-1 border-t border-neutral-800 pt-2 text-xs text-neutral-400">
             <label className="flex items-center justify-between gap-2">Memories strip in Library
               <input type="checkbox" checked={look.strip} onChange={(e) => setAppearance({ strip: e.target.checked })} /></label>
             <div className="flex items-center justify-between gap-2" title="Add your favourite songs here; memories will play them">My music
-              <button className="rounded bg-neutral-800 px-2 py-0.5 text-neutral-200 hover:bg-neutral-700" onClick={() => post("/api/music/open-folder").catch(() => {})}>Open folder</button></div>
+              <button className="pe-pill bg-neutral-800 px-2.5 py-0.5 text-neutral-200 hover:bg-neutral-700" onClick={() => post("/api/music/open-folder").catch(() => {})}>Open folder</button></div>
             <label className="flex items-center justify-between gap-2">Opening animation
               <input type="checkbox" checked={look.intro} onChange={(e) => setAppearance({ intro: e.target.checked })} /></label>
             <label className={`flex items-center justify-between gap-2 ${look.intro ? "" : "opacity-40"}`}>Opening tune
